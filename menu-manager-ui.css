@@ -1,0 +1,219 @@
+/* Nâng cấp giao diện quản lý menu (LONG DAT MA).
+   Phân tách riêng để không sửa lại CSS cũ phức tạp.
+   Không thay đổi cấu trúc HTML/JS cốt lõi. */
+
+:root {
+  --save-bg: #f2d46f;
+  --save-bg-hover: #f7de85;
+  --save-border: #d8b64a;
+  --save-text: #1a160b;
+  --cancel-bg: rgba(20, 20, 15, 0.92);
+  --cancel-border: #57503b;
+  --cancel-text: #e6dfcc;
+  --save-hint-active-bg: rgba(242, 212, 111, 0.14);
+  --save-hint-active-border: rgba(242, 212, 111, 0.6);
+  --save-hint-active-text: #ffe9b0;
+}
+
+.save-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.save-top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.save-button {
+  flex: 1 1 auto;
+  min-width: 220px;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--save-text);
+  background: var(--save-bg);
+  border: 2px solid var(--save-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.save-button:hover:not(:disabled) {
+  background: var(--save-bg-hover);
+  border-color: #e3c26b;
+  box-shadow: 0 0 0 4px rgba(242, 212, 111, 0.28);
+}
+
+.save-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.cancel-button {
+  flex: 1 1 auto;
+  min-width: 220px;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--cancel-text);
+  background: transparent;
+  border: 2px solid var(--cancel-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cancel-button:hover:not(:disabled) {
+  background: rgba(40, 35, 25, 0.18);
+  border-color: #7c6d44;
+}
+
+.cancel-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.save-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  min-height: 26px;
+  padding: 10px 12px;
+  margin-top: 6px;
+  background: #1d1c14;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.save-hint[hidden] {
+  display: none;
+}
+
+#save-hint-label {
+  font-weight: 800;
+  color: #e2c97a;
+}
+
+#save-hint-detail {
+  color: #c8bf9e;
+}
+
+.save-hint.dirty #save-hint-label {
+  color: #ffd680;
+}
+
+.save-hint.dirty #save-hint-detail {
+  color: #e7d9a3;
+}
+
+.save-hint.dirty {
+  background: var(--save-hint-active-bg);
+  border-color: var(--save-hint-active-border);
+}
+
+.status-line.success {
+  color: var(--green);
+}
+
+.status-line.error {
+  color: var(--red);
+}
+
+.status-line.warning {
+  color: var(--gold);
+}
+
+.status-banner[hidden] {
+  display: none;
+}
+
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #1d1c14;
+  border: 1px solid var(--line);
+}
+
+.status-banner-icon {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.status-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.status-banner-text strong {
+  font-size: 15px;
+}
+
+.status-banner-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.status-banner-buttons button {
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.status-banner-buttons .ok-button {
+  background: #1f3a2a;
+  border: 1px solid #3f6b4f;
+  color: #d7ecd9;
+}
+
+.status-banner-buttons .ok-button:hover:not(:disabled) {
+  background: #28523c;
+}
+
+.status-banner-buttons .retry-button {
+  background: #2a241b;
+  border: 1px solid #6a5b3b;
+  color: #ece3c8;
+}
+
+.status-banner-buttons .retry-button:hover:not(:disabled) {
+  background: #352c1e;
+}
+
+.status-banner.dirty {
+  border-color: var(--save-border);
+  background: var(--save-hint-active-bg);
+}
+
+.status-banner.hidden-state .status-banner-icon {
+  color: var(--muted);
+}
+
+.table-footer {
+  min-height: 44px;
+}
+
+.status-line {
+  min-height: 24px;
+}

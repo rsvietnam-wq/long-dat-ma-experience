@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11100d">
+  <meta name="description" content="Quản trị nội dung Long Đạt Ma Experience Network">
+  <title>Admin — LONG ĐẠT MA</title>
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <main class="admin-page">
+    <section id="loginPanel" class="admin-login-panel" aria-labelledby="loginTitle">
+      <a class="admin-brand" href="./"><img src="./assets/icon-192.png" alt=""><span>LONG ĐẠT MA<small>EXPERIENCE ADMIN</small></span></a>
+      <p class="admin-eyebrow">OWNER ACCESS</p>
+      <h1 id="loginTitle">Đăng nhập quản trị</h1>
+      <p class="admin-muted">Gửi liên kết đăng nhập một lần đến email chủ sở hữu. Trang này không tạo tài khoản.</p>
+      <form id="loginForm">
+        <label>Email chủ sở hữu<input id="ownerEmail" type="email" autocomplete="username" readonly required></label>
+        <button class="admin-primary" type="submit">GỬI LIÊN KẾT ĐĂNG NHẬP</button>
+      </form>
+      <p id="loginStatus" class="admin-status" role="status" aria-live="polite"></p>
+      <a class="admin-back" href="./">← Về website khách</a>
+    </section>
+
+    <section id="adminApp" class="admin-app" hidden>
+      <header class="admin-header">
+        <a class="admin-brand" href="./"><img src="./assets/icon-192.png" alt=""><span>LONG ĐẠT MA<small>CONTROL CENTER</small></span></a>
+        <div class="admin-user"><span id="signedInEmail"></span><button id="signOutButton" class="admin-quiet-button" type="button">Đăng xuất</button></div>
+      </header>
+      <div class="admin-shell">
+        <aside class="admin-sidebar" aria-label="Khu vực quản trị">
+          <p class="admin-eyebrow">QUẢN LÝ</p>
+          <nav id="adminNav">
+            <button class="active" type="button" data-view="dashboard">Tổng quan</button>
+            <button type="button" data-view="menu">Món ăn</button>
+            <button type="button" data-view="categories">Danh mục</button>
+            <button type="button" data-view="services">Dịch vụ</button>
+            <button type="button" data-view="orders">Đơn hàng</button>
+            <button type="button" data-view="history">Lịch sử</button>
+          </nav>
+          <p class="admin-sidebar-note">Dữ liệu được lưu trên Supabase, không chỉ trên thiết bị này.</p>
+        </aside>
+        <section class="admin-main">
+          <div class="admin-main-head">
+            <div><p class="admin-eyebrow">LONG ĐẠT MA · ADMIN</p><h1 id="viewTitle">Tổng quan</h1></div>
+            <button id="refreshButton" class="admin-quiet-button" type="button">Làm mới dữ liệu</button>
+          </div>
+          <p id="appStatus" class="admin-status" role="status" aria-live="polite"></p>
+          <section id="dashboardView" class="admin-view"></section>
+          <section id="menuView" class="admin-view" hidden></section>
+          <section id="categoriesView" class="admin-view" hidden></section>
+          <section id="servicesView" class="admin-view" hidden></section>
+          <section id="ordersView" class="admin-view" hidden></section>
+          <section id="historyView" class="admin-view" hidden></section>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="editorModal" class="admin-modal" hidden>
+    <section class="admin-editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <header><div><p class="admin-eyebrow">CHỈNH SỬA DỮ LIỆU</p><h2 id="editorTitle">Thông tin</h2></div><button id="closeEditor" class="admin-modal-close" type="button" aria-label="Đóng">×</button></header>
+      <form id="editorForm"><div id="editorFields" class="editor-fields"></div><p id="editorStatus" class="admin-status" role="status" aria-live="polite"></p><footer><button class="admin-quiet-button" id="cancelEditor" type="button">Hủy</button><button class="admin-primary" type="submit">LƯU THAY ĐỔI</button></footer></form>
+    </section>
+  </div>
+
+  <script src="./supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>

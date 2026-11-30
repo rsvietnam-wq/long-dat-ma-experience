@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b09">
+  <title>LONG ĐẠT MA — Food Data Manager</title>
+  <link rel="stylesheet" href="menu-manager.css">
+<link rel="stylesheet" href="menu-manager-ui.css">
+</head>
+<body>
+  <main class="manager-shell">
+    <header class="manager-header">
+      <div>
+        <p class="eyebrow">LOCAL FOOD CATALOG · CSV STORAGE</p>
+        <h1>LONG ĐẠT MA <span>— FOOD DATA MANAGER</span></h1>
+        <p class="subhead">Quản lý trực tiếp file <code>data/menu.csv</code>. Chỉ truy cập local trên máy này.</p>
+      </div>
+      <div class="header-actions"><a class="quiet-link" href="/">← Về website</a><span class="connection"><i></i> LOCAL</span></div>
+    </header>
+
+    <section class="stats" aria-label="Thống kê thực đơn">
+      <article><span>TỔNG MÓN</span><strong id="stat-total">—</strong></article>
+      <article><span>ĐANG BÁN</span><strong id="stat-available" class="green">—</strong></article>
+      <article><span>HẾT MÓN</span><strong id="stat-sold-out" class="red">—</strong></article>
+      <article><span>TẠM ẨN</span><strong id="stat-hidden" class="muted">—</strong></article>
+      <article><span>THIẾU THÔNG TIN</span><strong id="stat-missing" class="gold">—</strong></article>
+    </section>
+
+    <section class="toolbar" aria-label="Công cụ thực đơn">
+      <div class="filters-row">
+        <label class="search">⌕ <input id="search" type="search" placeholder="Tìm theo tên hoặc ID…" autocomplete="off"></label>
+        <select id="category-filter" aria-label="Lọc danh mục">
+          <option value="">Tất cả danh mục</option>
+          <option value="mon-viet">Món Việt</option><option value="mon-chay">Món chay</option>
+          <option value="mon-sang">Món sáng</option><option value="mon-chinh">Món chính</option>
+          <option value="mon-nhe">Món nhẹ</option><option value="do-uong">Đồ uống</option>
+        </select>
+        <select id="status-filter" aria-label="Lọc trạng thái">
+          <option value="">Tất cả trạng thái</option><option value="available">Còn món</option>
+          <option value="sold_out">Hết món</option><option value="hidden">Tạm ẩn</option><option value="pending">Chưa xác nhận</option>
+        </select>
+        <select id="sort" aria-label="Sắp xếp">
+          <option value="order">Thứ tự CSV</option><option value="name">Tên A–Z</option>
+          <option value="price-asc">Giá tăng dần</option><option value="price-desc">Giá giảm dần</option>
+        </select>
+      </div>
+
+      <div class="save-toolbar">
+        <div class="save-top">
+          <button class="save-button" id="save" type="button">LƯU THAY ĐỔI</button>
+          <button class="cancel-button" id="cancel" type="button" disabled>HỦY THAY ĐỔI</button>
+        </div>
+        <div class="save-hint" id="save-hint">
+          <span id="save-hint-label">Chuẩn bị lưu…</span>
+          <span id="save-hint-detail">Bấm LƯU THAY ĐỔI sau khi chỉnh giá/giá/ảnh/danh mục/trạng thái để ghi vào file.</span>
+        </div>
+      </div>
+
+      <div class="action-row" aria-label="Thao tác món ăn">
+        <button class="button gold" id="add" type="button">＋ THÊM MÓN</button>
+        <button class="button" id="duplicate" type="button" disabled>NHÂN BẢN</button>
+        <button class="button" id="delete" type="button" disabled>XÓA MÓN</button>
+        <button class="button" id="undo" type="button" disabled>HOÀN TÁC</button>
+        <button class="button" id="hide" type="button" disabled>TẠM ẨN</button>
+        <button class="button" id="sold-out" type="button" disabled>ĐÁNH DẤU HẾT</button>
+        <button class="button" id="restore" type="button" disabled>KHÔI PHỤC</button>
+        <span class="toolbar-spacer"></span>
+        <button class="button" id="refresh" type="button">TẢI LẠI</button>
+        <button class="button" id="export" type="button">XUẤT CSV</button>
+        <button class="button" id="import" type="button">NHẬP CSV</button>
+      </div>
+      <div class="action-row" aria-label="Sao lưu thực đơn">
+        <button class="button" id="backup" type="button">TẠO BẢN SAO LƯU</button>
+        <label class="visually-hidden" for="backup-list">Chọn bản sao lưu</label>
+        <select id="backup-list" aria-label="Chọn bản sao lưu"><option value="">Đang tải bản sao lưu…</option></select>
+        <button class="button" id="restore-backup" type="button" disabled>KHÔI PHỤC BẢN SAO LƯU</button>
+      </div>
+
+      <div id="status-banner" class="hidden-state" role="status" aria-live="polite">
+        <span id="status-banner-icon" class="status-banner-icon">●</span>
+        <div class="status-banner-text">
+          <strong id="status-banner-label">LƯU THAY ĐỔI</strong>
+          <span id="status-banner-detail"></span>
+        </div>
+        <div class="status-banner-buttons" id="status-banner-buttons"></div>
+      </div>
+
+      <div class="status-line" id="status-line" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="overview-row">
+      <div class="category-counts" id="category-counts" aria-label="Số món theo danh mục"></div>
+      <p class="table-hint">Chọn một hàng để thao tác. Ô màu nhạt đang thiếu dữ liệu. Bấm thumbnail để phóng to.</p>
+    </section>
+
+    <section class="table-frame" aria-label="Bảng thực đơn">
+      <div class="table-scroll" id="table-scroll">
+        <table>
+          <thead><tr>
+            <th class="col-stt">STT</th><th class="col-id">ID</th><th class="col-name">TÊN MÓN</th>
+            <th class="col-category">DANH MỤC</th><th class="col-price">GIÁ (₫)</th><th class="col-unit">ĐƠN VỊ</th>
+            <th class="col-status">TRẠNG THÁI</th><th class="col-image">ẢNH JPG</th><th class="col-description">MÔ TẢ</th>
+            <th class="col-ingredients">NGUYÊN LIỆU</th><th class="col-method">CÁCH CHẾ BIẾN</th><th class="col-note">GHI CHÚ</th>
+          </tr></thead>
+          <tbody id="menu-rows"><tr><td colspan="12" class="loading">Đang đọc dữ liệu từ file…</td></tr></tbody>
+        </table>
+      </div>
+      <footer class="table-footer"><span id="visible-count">0 món</span><span id="dirty-state">Đã đồng bộ với file</span></footer>
+    </section>
+  </main>
+
+  <dialog id="import-dialog" class="dialog-card">
+    <form method="dialog" class="dialog-head"><div><p class="eyebrow">IMPORT CSV</p><h2>Kiểm tra file trước khi nhập</h2></div><button class="icon-button" value="cancel" aria-label="Đóng">×</button></form>
+    <div class="dialog-body">
+      <label class="file-picker">Chọn file CSV<input type="file" id="csv-file" accept=".csv,text/csv"></label>
+      <p class="help-copy">Cần đủ 12 cột theo mẫu. File hiện tại sẽ được sao lưu trước khi dữ liệu mới được ghi.</p>
+      <div id="import-preview" class="import-preview">Chưa chọn file.</div>
+      <div id="import-errors" class="import-errors" hidden></div>
+    </div>
+    <div class="dialog-actions"><button class="button" id="cancel-import" type="button">HỦY</button><button class="button gold" id="confirm-import" type="button" disabled>XÁC NHẬN NHẬP & LƯU</button></div>
+  </dialog>
+
+  <dialog id="image-dialog" class="image-dialog"><button class="icon-button image-close" id="close-image" aria-label="Đóng ảnh">×</button><img id="large-image" alt="Phóng to ảnh món"><p id="large-image-name"></p></dialog>
+  <script src="menu-manager.js" defer></script>
+</body>
+</html>
