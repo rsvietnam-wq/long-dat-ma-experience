@@ -1,4 +1,4 @@
-const CACHE = "ldm-experience-v18";
+const CACHE = "ldm-experience-v19";
 const FILES = [
   "./", "./index.html", "./styles.css", "./food-order.css", "./food-detail.css", "./app.js",
   "./config.js", "./local-menu.js", "./food-order.js", "./food-menu.js", "./bbq-menu.js",
@@ -45,7 +45,9 @@ const FILES = [
   "./assets/menu/chien-xao.svg", "./assets/menu/combo.svg"
 ];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache =>
+    cache.addAll(FILES.map(file => new Request(new URL(file, self.registration.scope), { cache: "reload" })))
+  ).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("ldm-experience-") && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
