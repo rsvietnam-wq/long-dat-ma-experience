@@ -7,6 +7,7 @@ const crypto = require("node:crypto");
 
 const REQUIRED_COLUMNS = ["stt", "id", "name", "category", "description", "ingredients", "cooking_method", "price", "unit", "status", "image", "note"];
 const CATEGORIES = new Set(["mon-viet", "mon-chay", "mon-sang", "mon-chinh", "mon-nhe", "do-uong"]);
+const BBQ_CATEGORIES = new Set(["hai-san-nuong", "thit-nuong", "mon-an-kem", "rau-salad", "nuoc-uong", "combo-bbq-party", "setup-tiec"]);
 const STATUSES = new Set(["available", "sold_out", "hidden", "pending"]);
 const MAX_BODY = 2 * 1024 * 1024;
 
@@ -59,7 +60,7 @@ function csvToObjects(text) {
   })));
 }
 
-function validateRows(input, root) {
+function validateRows(input, root, categories = CATEGORIES) {
   const errors = [];
   if (!Array.isArray(input) || input.length < 1) return { rows: [], errors: ["Thực đơn phải có ít nhất một món."] };
   if (input.length > 500) return { rows: [], errors: ["Tối đa 500 món trong một lần lưu."] };
@@ -72,7 +73,7 @@ function validateRows(input, root) {
     else if (ids.has(row.id)) errors.push(`Dòng ${n}: ID bị trùng (${row.id}).`);
     ids.add(row.id);
     if (!row.name) errors.push(`Dòng ${n}: thiếu tên món.`);
-    if (!CATEGORIES.has(row.category)) errors.push(`Dòng ${n}: danh mục không hợp lệ.`);
+    if (!categories.has(row.category)) errors.push(`Dòng ${n}: danh mục không hợp lệ.`);
     if (row.status && !STATUSES.has(row.status)) errors.push(`Dòng ${n}: trạng thái không hợp lệ.`);
     if (!row.status) row.status = "pending";
     if (row.price.trim()) {
@@ -107,39 +108,53 @@ function createServer({ root = __dirname } = {}) {
   const projectRoot = path.resolve(root);
   const dataDir = path.join(projectRoot, "data");
   const backupDir = path.join(dataDir, "backups");
-  const csvPath = path.join(dataDir, "menu.csv");
-  const listeners = new Set();
+  const bbqBackupDir = path.join(dataDir, "bbq-backups");
+  const listeners = { food: new Set(), bbq: new Set() };
   fs.mkdirSync(backupDir, { recursive: true });
+  fs.mkdirSync(bbqBackupDir, { recursive: true });
 
-  async function readMenu() {
-    const text = await fs.promises.readFile(csvPath, "utf8");
-    const checked = validateRows(csvToObjects(text), projectRoot);
+  function menuFiles(menuId) {
+    const bbq = menuId === "bbq";
+    return {
+      csvPath: path.join(dataDir, bbq ? "bbq-menu.csv" : "menu.csv"),
+      backupDir: bbq ? bbqBackupDir : backupDir,
+      categories: bbq ? BBQ_CATEGORIES : CATEGORIES,
+      prefix: bbq ? "bbq-menu" : "menu"
+    };
+  }
+
+  async function readMenu(menuId = "food") {
+    const files = menuFiles(menuId);
+    const text = await fs.promises.readFile(files.csvPath, "utf8");
+    const checked = validateRows(csvToObjects(text), projectRoot, files.categories);
     if (checked.errors.length) throw new Error(checked.errors.join(" "));
     return { rows: checked.rows, revision: crypto.createHash("sha256").update(text, "utf8").digest("hex") };
   }
 
-  async function backupCurrent() {
-    const contents = await fs.promises.readFile(csvPath);
-    const name = `menu-${formatStamp()}.csv`;
-    const target = path.join(backupDir, name);
+  async function backupCurrent(menuId = "food") {
+    const files = menuFiles(menuId);
+    const contents = await fs.promises.readFile(files.csvPath);
+    const name = `${files.prefix}-${formatStamp()}.csv`;
+    const target = path.join(files.backupDir, name);
     await fs.promises.writeFile(target, contents, { flag: "wx" });
     return name;
   }
 
-  async function writeCsv(contents) {
-    const temp = path.join(dataDir, `.menu-${process.pid}-${Date.now()}.tmp`);
+  async function writeCsv(contents, menuId = "food") {
+    const files = menuFiles(menuId);
+    const temp = path.join(dataDir, `.${files.prefix}-${process.pid}-${Date.now()}.tmp`);
     try {
       await fs.promises.writeFile(temp, contents, { encoding: "utf8", flag: "wx" });
-      await fs.promises.rename(temp, csvPath);
+      await fs.promises.rename(temp, files.csvPath);
     } catch (error) {
       await fs.promises.rm(temp, { force: true });
       throw error;
     }
   }
 
-  function broadcast(revision) {
+  function broadcast(revision, menuId = "food") {
     const payload = `event: menu-updated\ndata: ${JSON.stringify({ revision })}\n\n`;
-    for (const response of listeners) response.write(payload);
+    for (const response of listeners[menuId]) response.write(payload);
   }
 
   function sendJson(response, status, value) {
@@ -160,24 +175,31 @@ function createServer({ root = __dirname } = {}) {
 
   async function handleApi(request, response, url) {
     if (!request.socket.remoteAddress?.includes("127.0.0.1") && request.socket.remoteAddress !== "::1") return sendJson(response, 403, { error: "Chỉ cho phép kết nối local." });
-    if (request.method === "GET" && url.pathname === "/api/health") return sendJson(response, 200, { ok: true, localOnly: true });
-    if (request.method === "GET" && url.pathname === "/api/menu") {
-      const menu = await readMenu();
+    const menuId = url.pathname.startsWith("/api/bbq/") ? "bbq" : "food";
+    const apiPath = menuId === "bbq" ? url.pathname.replace("/api/bbq", "/api") : url.pathname;
+    const files = menuFiles(menuId);
+    if (request.method === "GET" && apiPath === "/api/health") return sendJson(response, 200, { ok: true, localOnly: true });
+    if (request.method === "GET" && apiPath === "/api/menu") {
+      const menu = await readMenu(menuId);
       return sendJson(response, 200, menu);
     }
-    if (request.method === "GET" && url.pathname === "/api/backups") {
-      const names = (await fs.promises.readdir(backupDir)).filter(name => /^menu-[\d-]+\.csv$/.test(name)).sort().reverse();
+    if (request.method === "GET" && apiPath === "/api/backups") {
+      const prefix = menuId === "bbq" ? "bbq-menu" : "menu";
+      const names = (await fs.promises.readdir(files.backupDir)).filter(name =>
+        name.startsWith(`${prefix}-`) && /^[-\d]+\.csv$/.test(name.slice(prefix.length + 1))
+      ).sort().reverse();
       return sendJson(response, 200, { backups: names });
     }
-    if (request.method === "GET" && url.pathname === "/api/events") {
+    if (request.method === "GET" && apiPath === "/api/events") {
       response.writeHead(200, { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache, no-transform", connection: "keep-alive" });
-      response.write(": connected\n\n"); listeners.add(response);
-      request.on("close", () => listeners.delete(response));
+      response.write(": connected\n\n"); listeners[menuId].add(response);
+      request.on("close", () => listeners[menuId].delete(response));
       return;
     }
-    if (request.method === "GET" && url.pathname === "/api/menu.csv") {
-      const contents = await fs.promises.readFile(csvPath);
-      response.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": "attachment; filename=menu.csv", "cache-control": "no-store", "content-length": contents.length });
+    if (request.method === "GET" && apiPath === "/api/menu.csv") {
+      const contents = await fs.promises.readFile(files.csvPath);
+      const filename = menuId === "bbq" ? "bbq-menu.csv" : "menu.csv";
+      response.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename=${filename}`, "cache-control": "no-store", "content-length": contents.length });
       response.end(contents); return;
     }
     if (request.method !== "POST") return sendJson(response, 404, { error: "Không tìm thấy API." });
@@ -188,46 +210,46 @@ function createServer({ root = __dirname } = {}) {
     try { payload = JSON.parse(bodyText || "{}"); }
     catch { return sendJson(response, 400, { error: "JSON không hợp lệ." }); }
 
-    if (url.pathname === "/api/save" || url.pathname === "/api/import") {
+    if (apiPath === "/api/save" || apiPath === "/api/import") {
       let rows;
-      if (url.pathname === "/api/save") rows = payload.rows;
+      if (apiPath === "/api/save") rows = payload.rows;
       else {
         if (typeof payload.csv !== "string") return sendJson(response, 400, { error: "Thiếu nội dung CSV." });
         try { rows = csvToObjects(payload.csv); }
         catch (error) { return sendJson(response, 400, { errors: [error.message] }); }
       }
-      const checked = validateRows(rows, projectRoot);
+      const checked = validateRows(rows, projectRoot, files.categories);
       if (checked.errors.length) return sendJson(response, 400, { errors: checked.errors });
       const output = serializeCsv(checked.rows);
-      const backup = await backupCurrent();
-      await writeCsv(output);
+      const backup = await backupCurrent(menuId);
+      await writeCsv(output, menuId);
       const revision = crypto.createHash("sha256").update(output, "utf8").digest("hex");
-      broadcast(revision);
+      broadcast(revision, menuId);
       return sendJson(response, 200, { ok: true, backup, revision, count: checked.rows.length });
     }
 
-    if (url.pathname === "/api/backup") {
-      const backup = await backupCurrent();
+    if (apiPath === "/api/backup") {
+      const backup = await backupCurrent(menuId);
       return sendJson(response, 200, { ok: true, backup });
     }
 
-    if (url.pathname === "/api/restore") {
+    if (apiPath === "/api/restore") {
       const name = String(payload.backup || "");
-      if (!/^menu-[\d-]+\.csv$/.test(name) || path.basename(name) !== name) return sendJson(response, 400, { error: "Tên bản sao lưu không hợp lệ." });
-      const source = path.join(backupDir, name);
+      if (!name.startsWith(`${files.prefix}-`) || !/^[-\d]+\.csv$/.test(name.slice(files.prefix.length + 1)) || path.basename(name) !== name) return sendJson(response, 400, { error: "Tên bản sao lưu không hợp lệ." });
+      const source = path.join(files.backupDir, name);
       let contents;
       try { contents = await fs.promises.readFile(source, "utf8"); }
       catch { return sendJson(response, 404, { error: "Không tìm thấy bản sao lưu." }); }
       let rows;
       try { rows = csvToObjects(contents); }
       catch (error) { return sendJson(response, 400, { errors: [error.message] }); }
-      const checked = validateRows(rows, projectRoot);
+      const checked = validateRows(rows, projectRoot, files.categories);
       if (checked.errors.length) return sendJson(response, 400, { errors: checked.errors });
-      const currentBackup = await backupCurrent();
+      const currentBackup = await backupCurrent(menuId);
       const output = serializeCsv(checked.rows);
-      await writeCsv(output);
+      await writeCsv(output, menuId);
       const revision = crypto.createHash("sha256").update(output, "utf8").digest("hex");
-      broadcast(revision);
+      broadcast(revision, menuId);
       return sendJson(response, 200, { ok: true, backup: currentBackup, revision, count: checked.rows.length });
     }
     return sendJson(response, 404, { error: "Không tìm thấy API." });

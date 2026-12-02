@@ -12,11 +12,18 @@ const sample = overrides => ({
   description: "", ingredients: "", cooking_method: "", price: "", unit: "",
   status: "pending", image: "", note: "", ...overrides
 });
+const bbqSample = overrides => ({
+  stt: "1", id: "sample-bbq", name: "Món BBQ thử", category: "hai-san-nuong",
+  description: "", ingredients: "", cooking_method: "", price: "", unit: "",
+  status: "pending", image: "", note: "", ...overrides
+});
 
 async function withServer(run) {
   const root = fs.mkdtempSync(path.join(scratch, "ldm-menu-test-"));
   fs.mkdirSync(path.join(root, "data", "backups"), { recursive: true });
+  fs.mkdirSync(path.join(root, "data", "bbq-backups"), { recursive: true });
   fs.writeFileSync(path.join(root, "data", "menu.csv"), serializeCsv([sample()], columns), "utf8");
+  fs.writeFileSync(path.join(root, "data", "bbq-menu.csv"), serializeCsv([bbqSample()], columns), "utf8");
   const server = createServer({ root });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -42,6 +49,15 @@ test("project CSV preserves all existing menu IDs and confirmed values", () => {
   assert.equal(validateRows(rows, path.join(__dirname, "..")).errors.length, 0);
 });
 
+test("BBQ CSV keeps all seven categories and validates current manager data", () => {
+  const csv = fs.readFileSync(path.join(__dirname, "..", "data", "bbq-menu.csv"), "utf8");
+  const rows = csvToObjects(csv);
+  const categories = new Set(["hai-san-nuong", "thit-nuong", "mon-an-kem", "rau-salad", "nuoc-uong", "combo-bbq-party", "setup-tiec"]);
+  assert.equal(rows.length, 9);
+  assert.deepEqual(new Set(rows.map(row => row.category)), categories);
+  assert.equal(validateRows(rows, path.join(__dirname, ".."), categories).errors.length, 0);
+});
+
 test("CSV codec handles BOM, escaped quotes, commas, and multiline fields", () => {
   const source = serializeCsv([sample({ description: "chua,\"ngon\"\nvà mới" })], columns);
   assert.ok(source.startsWith("\uFEFF"));
@@ -54,6 +70,29 @@ test("GET menu reads the CSV file as the single source of truth", async () => {
     assert.equal(response.status, 200);
     const result = await response.json();
     assert.deepEqual(result.rows.map(row => row.id), ["sample-dish"]);
+  });
+});
+
+test("BBQ API persists its own CSV and backup without changing the home menu", async () => {
+  await withServer(async ({ root, base }) => {
+    const homeBefore = fs.readFileSync(path.join(root, "data", "menu.csv"));
+    const bbqResponse = await fetch(`${base}/api/bbq/menu`);
+    assert.equal(bbqResponse.status, 200);
+    assert.deepEqual((await bbqResponse.json()).rows.map(row => row.id), ["sample-bbq"]);
+
+    const updated = bbqSample({ name: "Tôm nướng BBQ", price: "120000", unit: "phần", status: "available" });
+    const saveResponse = await fetch(`${base}/api/bbq/save`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ rows: [updated] })
+    });
+    assert.equal(saveResponse.status, 200);
+    const saved = await saveResponse.json();
+    assert.match(saved.backup, /^bbq-menu-.*\.csv$/);
+    assert.match(fs.readFileSync(path.join(root, "data", "bbq-menu.csv"), "utf8"), /Tôm nướng BBQ/);
+    assert.deepEqual(fs.readFileSync(path.join(root, "data", "menu.csv")), homeBefore);
+    assert.deepEqual((await (await fetch(`${base}/api/backups`)).json()).backups, []);
+    assert.deepEqual((await (await fetch(`${base}/api/bbq/backups`)).json()).backups, [saved.backup]);
   });
 });
 

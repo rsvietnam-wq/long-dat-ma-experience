@@ -85,10 +85,28 @@ test("local FOOD MENU uses CSV as its only catalog source and does not call Supa
   const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
   assert.match(html, /local-menu\.js/);
   assert.doesNotMatch(html, /supabase-config\.js|public-data\.js|supabase-js/);
-  assert.match(localMenu, /fetch\("\/api\/menu"/);
+  assert.match(localMenu, /menuId === "bbq" \? "\/api\/bbq\/menu" : "\/api\/menu"/);
+  assert.match(localMenu, /data\/bbq-menu\.csv/);
   assert.match(localMenu, /ldm:local-menu-updated/);
-  assert.match(app, /LDM_LOCAL_MENU\.load\(\)/);
+  assert.match(app, /LDM_LOCAL_MENU\.load\(foodData,"food"\)/);
+  assert.match(app, /LDM_LOCAL_MENU\.load\(bbqData,"bbq"\)/);
+  assert.match(app, /ldm-bbq-cart/);
+  assert.match(fs.readFileSync(path.join(root, "bbq-manager.html"), "utf8"), /\/api\/bbq/);
   assert.doesNotMatch(app, /LDM_PUBLIC_API|submitFoodOrder|submitServiceRequest|ldm:supabase-data-updated/);
   assert.match(sw, /self\.skipWaiting\(\)/);
   assert.match(sw, /\/api\//);
+});
+
+test("BBQ menu includes the requested host-led content and anchored menu actions", () => {
+  const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+  assert.ok(app.includes("BBQ &amp; SEAFOOD NIGHT"));
+  assert.ok(app.includes("Your Night. Your Party. Your Way."));
+  assert.ok(app.includes("Một buổi tối của riêng bạn giữa khu vườn Hồ Tràm."));
+  assert.ok(app.includes("DESIGN YOUR PARTY"));
+  assert.ok(app.includes("EXPLORE THE MENU"));
+  assert.ok(app.includes("TỐI NAY, MÌNH CÙNG MỞ TIỆC NHÉ!"));
+  assert.ok(app.includes("Fresh Seafood"));
+  assert.ok(app.includes("Full Party Service — Chuẩn bị và phục vụ trọn gói"));
+  assert.ok(app.includes("“Bạn mang theo những người mình yêu quý. Phần còn lại, cứ để tôi chuẩn bị.”"));
+  assert.ok(app.includes("LET'S PLAN MY PARTY"));
 });

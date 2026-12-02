@@ -25,26 +25,30 @@ window.LDM_FOOD_ORDER = (() => {
     if (cart.some(line => lineTotal(line, items) === null)) return null;
     return cart.reduce((sum, line) => sum + lineTotal(line, items), 0);
   };
-  const readCart = (storage, items) => {
+  const readCart = (storage, items, storageKey = "ldm-food-cart") => {
     try {
-      const saved = JSON.parse(storage.getItem("ldm-food-cart") || "[]");
+      const saved = JSON.parse(storage.getItem(storageKey) || "[]");
       if (!Array.isArray(saved)) return [];
       const available = validItems(items);
       return saved.filter(line => available.has(line.id) && available.get(line.id).available !== false && Number.isInteger(line.quantity) && line.quantity >= 1)
         .map(line => ({ id: line.id, quantity: line.quantity }));
     } catch (_) { return []; }
   };
-  const writeCart = (storage, cart) => {
-    try { storage.setItem("ldm-food-cart", JSON.stringify(cart)); return true; }
+  const writeCart = (storage, cart, storageKey = "ldm-food-cart") => {
+    try { storage.setItem(storageKey, JSON.stringify(cart)); return true; }
     catch (_) { return false; }
   };
   const buildMessage = (guest, cart, items) => {
     const byId = validItems(items);
     const lines = [
-      "Xin chào LONG ĐẠT MA, tôi muốn gửi yêu cầu đặt món.",
+      guest.partyRequest
+        ? "Xin chào LONG ĐẠT MA, tôi muốn gửi yêu cầu đặt tiệc BBQ (chưa phải xác nhận đặt tiệc)."
+        : "Xin chào LONG ĐẠT MA, tôi muốn gửi yêu cầu đặt món.",
       `Tên khách: ${guest.name}`,
       `Phòng / nơi lưu trú: ${guest.stay}`,
-      `Thời gian phục vụ: ${guest.time}`,
+      ...(guest.partyRequest
+        ? [`Ngày tổ chức: ${guest.date}`, `Giờ tổ chức: ${guest.time}`, `Số người: ${guest.people}`, `Địa điểm setup: ${guest.location}`]
+        : [`Thời gian phục vụ: ${guest.time}`]),
       "",
       "CHI TIẾT MÓN:"
     ];
@@ -55,12 +59,12 @@ window.LDM_FOOD_ORDER = (() => {
       const lineAmount = lineTotal(line, items);
       const price = lineAmount !== null
         ? `${formatMoney(item.price)} / ${item.unit} | Thành tiền: ${formatMoney(lineAmount)}`
-        : "Giá: Chờ cập nhật";
+        : `Giá: ${guest.partyRequest ? "Chờ xác nhận" : "Chờ cập nhật"}`;
       const availability = item.available === true ? "Còn món" : item.available === false ? "Hết món" : "Tình trạng: Liên hệ để biết";
       lines.push(`- ${itemName} × ${line.quantity} | ${price} | ${availability}`);
     });
     const orderTotal = total(cart, items);
-    lines.push(`Tổng tiền: ${orderTotal === null ? "Chờ cập nhật" : formatMoney(orderTotal)}`, "", `Ghi chú: ${guest.note || "Không có"}`, "", "Vui lòng kiểm tra và gửi tin nhắn WhatsApp để đặt món.");
+    lines.push(`Tổng tiền: ${orderTotal === null ? (guest.partyRequest ? "Chờ xác nhận" : "Chờ cập nhật") : formatMoney(orderTotal)}`, "", `Ghi chú: ${guest.note || "Không có"}`, "", guest.partyRequest ? "Đây là yêu cầu đặt tiệc, chưa phải xác nhận đặt tiệc. Vui lòng kiểm tra và gửi tin nhắn WhatsApp." : "Vui lòng kiểm tra và gửi tin nhắn WhatsApp để đặt món.");
     return lines.join("\n");
   };
   const whatsappUrl = (phone, message) => `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;

@@ -1,0 +1,10 @@
+﻿stt,id,name,category,description,ingredients,cooking_method,price,unit,status,image,note
+1,tom-nuong-bbq,Tôm nướng than hoa,hai-san-nuong,Tôm nướng thơm lửa than cho bữa tiệc ngoài trời.,Tôm tươi theo ngày.,Nướng than hoa; sốt và khẩu vị xác nhận khi đặt.,200000,1,available,./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/tom-nuong.jpg,
+2,muc-nuong-bbq,Mực nướng,hai-san-nuong,Mực nướng nóng dùng tại bàn tiệc BBQ.,Mực tươi theo ngày.,Nướng than; cách nêm và khẩu phần xác nhận khi đặt.,,,pending,./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/muc-nuong.jpg,
+3,ca-nuong-bbq,Cá nướng,hai-san-nuong,Cá nướng dùng chung cho nhóm bạn và gia đình.,Cá biển theo ngày.,Nướng than; loại cá và cách chế biến xác nhận theo ngày.,,,pending,./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/ca-nuong.jpg,
+4,thit-nuong-bbq,Thịt nướng,thit-nuong,Món thịt nướng cho bữa tiệc BBQ ngoài trời.,Thịt theo thực đơn ngày.,Tẩm ướp và nướng tại tiệc; thành phần xác nhận khi đặt.,,,pending,./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/bun-cha.jpg,
+5,com-chien-bbq,Cơm chiên hải sản,mon-an-kem,Món ăn kèm nóng cho bàn tiệc.,Cơm và hải sản theo ngày.,Xào nóng; khẩu phần xác nhận khi đặt.,,,pending,./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/com-chien-hai-san.jpg,
+6,goi-rau-bbq,Gỏi rau vườn,rau-salad,Rau và salad tươi dùng kèm món nướng.,Rau theo mùa.,Trộn và phục vụ tại tiệc.,,,pending,./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/goi-rau-vuon.jpg,
+7,nuoc-dua-bbq,Nước dừa tươi,nuoc-uong,Thức uống mát lạnh cho buổi tiệc.,Dừa tươi.,Phục vụ lạnh.,,,available,./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/nuoc-dua-tuoi.jpg,
+8,combo-bbq-party,Combo BBQ Party,combo-bbq-party,Combo tiệc nướng theo số lượng khách và thực đơn lựa chọn.,Thành phần và khẩu phần xác nhận theo số khách.,Vui lòng gửi yêu cầu để xác nhận combo phù hợp.,,,pending,./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/tom-nuong.jpg,
+9,setup-bbq,Setup tiệc BBQ ngoài trời,setup-tiec,Dịch vụ chuẩn bị không gian và setup tiệc BBQ tại địa điểm yêu cầu.,Địa điểm và hạng mục setup theo yêu cầu.,Chi tiết setup và khả năng phục vụ cần được xác nhận.,,,pending,./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/ca-nuong.jpg,

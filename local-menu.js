@@ -114,23 +114,24 @@
       });
   }
 
-  function updateMenu(rows, revision = null) {
+  function updateMenu(rows, target = menu, revision = null, menuId = "food") {
     const items = normalizeRows(rows);
-    menu.items.splice(0, menu.items.length, ...items);
+    target.items.splice(0, target.items.length, ...items);
 
     window.dispatchEvent(new CustomEvent("ldm:local-menu-updated", {
-      detail: { revision, count: items.length }
+      detail: { menuId, revision, count: items.length }
     }));
 
     return { revision, rows, count: items.length };
   }
 
-  async function load() {
+  async function load(target = menu, menuId = "food") {
+    const apiPath = menuId === "bbq" ? "/api/bbq/menu" : "/api/menu";
     const isLocal = ["localhost", "127.0.0.1", "[::1]"]
       .includes(location.hostname);
 
     if (isLocal) {
-      const response = await fetch("/api/menu", { cache: "no-store" });
+      const response = await fetch(apiPath, { cache: "no-store" });
       if (!response.ok) {
         throw new Error(`Menu server returned ${response.status}`);
       }
@@ -140,10 +141,10 @@
         throw new Error("Menu response is missing rows.");
       }
 
-      return updateMenu(data.rows, data.revision);
+      return updateMenu(data.rows, target, data.revision, menuId);
     }
 
-    const csvUrl = new URL("./data/menu.csv", document.baseURI);
+    const csvUrl = new URL(menuId === "bbq" ? "./data/bbq-menu.csv" : "./data/menu.csv", document.baseURI);
     const response = await fetch(csvUrl, { cache: "no-store" });
 
     if (!response.ok) {
@@ -153,28 +154,29 @@
     const csv = await response.text();
     const rows = parseCSV(csv);
 
-    return updateMenu(rows);
+    return updateMenu(rows, target, null, menuId);
   }
 
-  function connect() {
+  function connect(menuId = "food") {
     const isLocal = ["localhost", "127.0.0.1", "[::1]"]
       .includes(location.hostname);
 
     if (!isLocal) return null;
 
-    if (window.__LDM_LOCAL_MENU_EVENTS) {
-      return window.__LDM_LOCAL_MENU_EVENTS;
+    const eventKey = `__LDM_LOCAL_MENU_EVENTS_${menuId}`;
+    if (window[eventKey]) {
+      return window[eventKey];
     }
 
-    const events = new EventSource("/api/events");
+    const events = new EventSource(menuId === "bbq" ? "/api/bbq/events" : "/api/events");
 
     events.addEventListener("menu-updated", () => {
-      load().catch(error =>
-        console.error("Could not refresh local menu.", error.message)
+      load(menuId === "bbq" ? window.LDM_BBQ_MENU : menu, menuId).catch(error =>
+        console.error(`Could not refresh ${menuId} menu.`, error.message)
       );
     });
 
-    window.__LDM_LOCAL_MENU_EVENTS = events;
+    window[eventKey] = events;
     return events;
   }
 

@@ -88,6 +88,35 @@ test("cart survives storage round-trip and unavailable storage is non-fatal", ()
   assert.equal(order.writeCart({ setItem: () => { throw new Error("blocked"); } }, cart), false);
 });
 
+test("separate storage keys keep BBQ and home-food carts isolated", () => {
+  const values = new Map();
+  const storage = { getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value) };
+  const homeCart = order.add([], "rice", menu);
+  const bbqMenu = [{ id: "shrimp", name: "Tôm nướng", price: null, unit: null, available: null }];
+  const bbqCart = order.add([], "shrimp", bbqMenu, 2);
+  order.writeCart(storage, homeCart);
+  order.writeCart(storage, bbqCart, "ldm-bbq-cart");
+  assert.deepEqual(JSON.parse(JSON.stringify(order.readCart(storage, menu))), JSON.parse(JSON.stringify(homeCart)));
+  assert.deepEqual(JSON.parse(JSON.stringify(order.readCart(storage, bbqMenu, "ldm-bbq-cart"))), JSON.parse(JSON.stringify(bbqCart)));
+});
+
+test("BBQ request message includes party details and does not invent an unconfirmed price", () => {
+  const bbqMenu = [{ id: "shrimp", name: "Tôm nướng", price: null, unit: null, available: null }];
+  const cart = order.add([], "shrimp", bbqMenu, 3);
+  const message = order.buildMessage({
+    partyRequest: true, name: "Khách BBQ", stay: "Phòng 2", date: "2026-12-10",
+    time: "19:00", people: "8", location: "Sân vườn", note: "Không cay"
+  }, cart, bbqMenu);
+  assert.match(message, /yêu cầu đặt tiệc BBQ/);
+  assert.match(message, /Ngày tổ chức: 2026-12-10/);
+  assert.match(message, /Giờ tổ chức: 19:00/);
+  assert.match(message, /Số người: 8/);
+  assert.match(message, /Địa điểm setup: Sân vườn/);
+  assert.match(message, /Giá: Chờ xác nhận/);
+  assert.match(message, /Tổng tiền: Chờ xác nhận/);
+  assert.match(message, /chưa phải xác nhận đặt tiệc/);
+});
+
 test("long notes and special characters are fully preserved in WhatsApp URL", () => {
   const note = "Dặn trước: ít cay & không hành!\n" + "xin cảm ơn ".repeat(900);
   const cart = [{ id: "rice", quantity: 1 }];

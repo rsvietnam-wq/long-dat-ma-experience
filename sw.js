@@ -1,7 +1,9 @@
-const CACHE = "ldm-experience-v15";
+const CACHE = "ldm-experience-v18";
 const FILES = [
   "./", "./index.html", "./styles.css", "./food-order.css", "./food-detail.css", "./app.js",
-  "./config.js", "./local-menu.js", "./food-order.js", "./manifest.webmanifest",
+  "./config.js", "./local-menu.js", "./food-order.js", "./food-menu.js", "./bbq-menu.js",
+  "./bbq-manager.html", "./menu-manager.html", "./menu-manager.js", "./menu-manager.css", "./menu-manager-ui.css",
+  "./data/bbq-menu.csv", "./manifest.webmanifest",
   "./assets/LONG_DAT_MA_FOOD_IMAGES/food-image-library.js",
   "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/banh-mi-op-la.jpg",
   "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/dau-hu-sot-ca.jpg",
@@ -32,6 +34,12 @@ const FILES = [
   "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/bap-xao-hanh.jpg",
   "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/nuoc-chanh-sa.jpg",
   "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/nuoc-tac-mat-ong.jpg",
+  "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/tom-nuong.jpg",
+  "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/muc-nuong.jpg",
+  "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/ca-nuong.jpg",
+  "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/bun-cha.jpg",
+  "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/com-chien-hai-san.jpg",
+  "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/goi-rau-vuon.jpg",
   "./assets/icon-192.png", "./assets/icon-512.png",
   "./assets/menu/kho.svg", "./assets/menu/canh.svg", "./assets/menu/rau.svg",
   "./assets/menu/chien-xao.svg", "./assets/menu/combo.svg"

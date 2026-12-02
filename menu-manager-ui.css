@@ -217,3 +217,17 @@
 .status-line {
   min-height: 24px;
 }
+
+@media (max-width: 560px) {
+  .save-top {
+    width: 100%;
+  }
+
+  .save-button,
+  .cancel-button {
+    min-width: 0;
+    padding: 12px 8px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+}

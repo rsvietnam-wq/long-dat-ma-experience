@@ -1,10 +1,15 @@
 "use strict";
 
 (() => {
-  const CATEGORIES = [
+  const DEFAULT_CATEGORIES = [
     ["mon-viet", "Món Việt"], ["mon-chay", "Món chay"], ["mon-sang", "Món sáng"],
     ["mon-chinh", "Món chính"], ["mon-nhe", "Món nhẹ"], ["do-uong", "Đồ uống"]
   ];
+  const managerConfig = window.LDM_MANAGER_CONFIG || {};
+  const CATEGORIES = managerConfig.categories || DEFAULT_CATEGORIES;
+  const API_PREFIX = managerConfig.apiPrefix || "";
+  const DATA_FILE = managerConfig.dataFile || "data/menu.csv";
+  const MENU_FILE = managerConfig.menuFile || "menu.csv";
   const STATUSES = [["available", "Còn món"], ["sold_out", "Hết món"], ["hidden", "Tạm ẩn"], ["pending", "Chưa xác nhận"]];
   const COLUMNS = ["stt", "id", "name", "category", "description", "ingredients", "cooking_method", "price", "unit", "status", "image", "note"];
   const $ = selector => document.querySelector(selector);
@@ -12,6 +17,8 @@
   let rows = [], selectedId = "", baseline = "", dirty = false, importText = "", importValid = false, saving = false, undoStack = [];
   const categoryNames = new Map(CATEGORIES);
   const money = new Intl.NumberFormat("vi-VN");
+  $("#category-filter").innerHTML = '<option value="">Tất cả danh mục</option>' +
+    CATEGORIES.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join("");
 
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -33,7 +40,8 @@
     updateStats();
   }
   async function api(url, options = {}) {
-    const response = await fetch(url, { cache: "no-store", ...options });
+    const path = API_PREFIX ? `${API_PREFIX}${url.replace(/^\/api/, "")}` : url;
+    const response = await fetch(path, { cache: "no-store", ...options });
     const type = response.headers.get("content-type") || "";
     const result = type.includes("application/json") ? await response.json() : await response.text();
     if (!response.ok) throw new Error(result?.errors?.join("\n") || result?.error || `Yêu cầu lỗi (${response.status}).`);
@@ -71,7 +79,7 @@
         <td class="col-price"><div class="price-wrap"><input class="cell-input price ${row.price ? "" : "missing"}" data-field="price" inputmode="numeric" value="${esc(formatPrice(row.price))}" placeholder="Chưa có giá" aria-label="Giá · ${esc(row.name)}"></div></td>
         <td class="col-unit">${cellInput(row, "unit", "đơn vị")}</td>
         <td class="col-status"><select class="cell-select" data-field="status" aria-label="Trạng thái · ${esc(row.name)}">${statusOptions(status)}</select><span class="status-chip status-${esc(status)}">${statusLabel(status)}</span></td>
-        <td class="col-image"><div class="image-cell">${path ? `<button class="thumb-button" type="button" data-image="${esc(path)}" data-name="${esc(row.name)}" title="Phóng to ảnh"><img src="/${esc(path.replace(/^\.\//, ""))}" alt="Ảnh ${esc(row.name)}" loading="lazy"></button>` : `<span class="thumb-button missing-thumb" aria-hidden="true">＋</span>`}<div class="image-path"><input class="cell-input ${path ? "" : "missing"}" data-field="image" value="${esc(path)}" placeholder="Đường dẫn JPG"><small class="image-file">${esc(fileName(path))}</small></div></div></td>
+        <td class="col-image"><div class="image-cell">${path ? `<button class="thumb-button" type="button" data-image="${esc(path)}" data-name="${esc(row.name)}" title="Phóng to ảnh"><img src="./${esc(path.replace(/^\.\//, ""))}" alt="Ảnh ${esc(row.name)}" loading="lazy"></button>` : `<span class="thumb-button missing-thumb" aria-hidden="true">＋</span>`}<div class="image-path"><input class="cell-input ${path ? "" : "missing"}" data-field="image" value="${esc(path)}" placeholder="Đường dẫn JPG"><small class="image-file">${esc(fileName(path))}</small></div></div></td>
         <td class="col-description">${cellArea(row, "description")}</td>
         <td class="col-ingredients">${cellArea(row, "ingredients")}</td>
         <td class="col-method">${cellArea(row, "cooking_method")}</td>
@@ -97,7 +105,7 @@
       $("#save-hint-detail").textContent = "Sửa giá, ảnh, danh mục, trạng thái hoặc thêm/xóa món chưa được ghi vào file. Bấm LƯU THAY ĐỔI để lưu.";
     } else {
       $("#save-hint-label").textContent = "Đã đồng bộ";
-      $("#save-hint-detail").textContent = "Dữ liệu hiện tại đã khớp file menu.csv. Bấm LƯU THAY ĐỔI để kiểm tra lại nếu cần.";
+      $("#save-hint-detail").textContent = `Dữ liệu hiện tại đã khớp file ${MENU_FILE}. Bấm LƯU THAY ĐỔI để kiểm tra lại nếu cần.`;
     }
   }
 
@@ -157,18 +165,18 @@
     return id;
   }
   function newRow(values = {}) {
-    return { stt: String(rows.length + 1), id: nextId(), name: "", category: "mon-viet", description: "", ingredients: "", cooking_method: "", price: "", unit: "", status: "pending", image: "", note: "", ...values };
+    return { stt: String(rows.length + 1), id: nextId(), name: "", category: CATEGORIES[0][0], description: "", ingredients: "", cooking_method: "", price: "", unit: "", status: "pending", image: "", note: "", ...values };
   }
   async function load({ force = false } = {}) {
-    if (dirty && !force && !window.confirm("Bỏ các thay đổi chưa lưu và đọc lại menu.csv?")) return;
+    if (dirty && !force && !window.confirm(`Bỏ các thay đổi chưa lưu và đọc lại ${MENU_FILE}?`)) return;
     try {
       const result = await api("/api/menu");
       rows = result.rows.map(row => Object.fromEntries(COLUMNS.map(key => [key, String(row[key] ?? "")])));
       baseline = normalized(); dirty = false;
       undoStack = []; $("#undo").disabled = true;
       if (!rows.some(row => row.id === selectedId)) selectedId = rows[0]?.id || "";
-      render(); await refreshBackups(); setStatus(`Đã đọc ${rows.length} món từ data/menu.csv.`, "success");
-    } catch (error) { setStatus(`Không đọc được menu.csv: ${error.message}`, "error"); }
+      render(); await refreshBackups(); setStatus(`Đã đọc ${rows.length} món từ ${DATA_FILE}.`, "success");
+    } catch (error) { setStatus(`Không đọc được ${MENU_FILE}: ${error.message}`, "error"); }
   }
 
   async function save() {
@@ -225,7 +233,7 @@
       $("#status-banner-detail").textContent = "";
       $("#status-banner-buttons").innerHTML = "";
       updateSaveState();
-      setStatus(`Đã lưu ${result.count} món vào data/menu.csv. Bản sao lưu: ${result.backup}`, "success");
+      setStatus(`Đã lưu ${result.count} món vào ${DATA_FILE}. Bản sao lưu: ${result.backup}`, "success");
     } catch (error) {
       setStatus(`Lưu thất bại. File hiện tại được giữ nguyên. ${error.message}`, "error");
       $("#status-banner-icon").textContent = "●";
@@ -258,7 +266,7 @@
       $("#undo").disabled = true;
       render();
       updateSaveState();
-      setStatus("Đã hủy tất cả thay đổi chưa lưu. Dữ liệu đã khớp file menu.csv.", "success");
+      setStatus(`Đã hủy tất cả thay đổi chưa lưu. Dữ liệu đã khớp file ${MENU_FILE}.`, "success");
     }
   }
 
@@ -333,10 +341,10 @@
   }
   async function exportCsv() {
     try {
-      const response = await fetch("/api/menu.csv", { cache: "no-store" });
-      if (!response.ok) throw new Error("Không tải được menu.csv.");
+      const response = await fetch(`${API_PREFIX}/menu.csv`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`Không tải được ${MENU_FILE}.`);
       const blob = await response.blob(), link = document.createElement("a"), url = URL.createObjectURL(blob);
-      link.href = url; link.download = "menu.csv"; link.click(); URL.revokeObjectURL(url); setStatus("Đã xuất menu.csv.", "success");
+      link.href = url; link.download = MENU_FILE; link.click(); URL.revokeObjectURL(url); setStatus(`Đã xuất ${MENU_FILE}.`, "success");
     } catch (error) { setStatus(error.message, "error"); }
   }
   async function addRow() {
@@ -353,7 +361,7 @@
   }
   async function deleteRow() {
     const row = rows.find(item => item.id === selectedId); if (!row) return;
-    if (!window.confirm(`Xóa “${row.name || row.id}” khỏi menu.csv? Hành động này chỉ được lưu khi bấm LƯU.`)) return;
+    if (!window.confirm(`Xóa “${row.name || row.id}” khỏi ${MENU_FILE}? Hành động này chỉ được lưu khi bấm LƯU.`)) return;
     recordUndo();
     rows = rows.filter(item => item.id !== selectedId); rows.forEach((item, index) => { item.stt = String(index + 1); }); selectedId = ""; render(); markDirty();
   }
@@ -412,7 +420,7 @@
   $("#close-image").addEventListener("click", () => $("#image-dialog").close());
   $("#image-dialog").addEventListener("click", event => { if (event.target === $("#image-dialog")) $("#image-dialog").close(); });
   window.addEventListener("beforeunload", event => { if (dirty) { event.preventDefault(); event.returnValue = ""; } });
-  const events = new EventSource("/api/events");
+  const events = new EventSource(API_PREFIX ? `${API_PREFIX}/events` : "/api/events");
   events.addEventListener("menu-updated", event => {
     const message = JSON.parse(event.data);
     if (dirty) { setStatus(`Menu được cập nhật ở tab khác (${message.revision.slice(0, 8)}). Lưu hoặc Làm mới để đồng bộ.`, "warning"); return; }
