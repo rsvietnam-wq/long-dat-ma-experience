@@ -1,10 +1,15 @@
 
-# Local secrets and backup files
+# Local secrets, backups, and build artifacts
 .env
 .env.*
 !.env.example
 *.bak
 **/*.bak
+*.bak*
+**/*.bak*
+data/backups/
+data/bbq-backups/
+dist/
 *.pem
 **/*.pem
 *.key

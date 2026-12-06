@@ -1,0 +1,51 @@
+# Long Dat Ma Experience Network - Shared Hosting (Apache / LiteSpeed)
+
+Options -Indexes
+AddDefaultCharset UTF-8
+
+<IfModule mod_mime.c>
+  AddType text/html;charset=utf-8 .html
+  AddType text/css;charset=utf-8 .css
+  AddType application/javascript;charset=utf-8 .js
+  AddType text/csv;charset=utf-8 .csv
+  AddType application/json;charset=utf-8 .json
+  AddType application/manifest+json;charset=utf-8 .webmanifest
+  AddType image/svg+xml .svg
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  <FilesMatch "\.(csv)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+
+  <FilesMatch "^(sw|config)\.js$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+
+  <FilesMatch "\.(html|webmanifest)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  <FilesMatch "\.(jpg|jpeg|png|svg|webp|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+<FilesMatch "^(server\.js|start\.bat|verify-ui\.js|\.gitignore|\.htaccess|.*\.bak.*)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(\.git|tests|supabase|scripts|dist|data/backups|data/bbq-backups)(/|$) - [F,L]
+  RewriteRule \.bak - [F,NC,L]
+</IfModule>

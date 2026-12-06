@@ -110,8 +110,16 @@ function createServer({ root = __dirname } = {}) {
   const backupDir = path.join(dataDir, "backups");
   const bbqBackupDir = path.join(dataDir, "bbq-backups");
   const listeners = { food: new Set(), bbq: new Set() };
+  const writeQueues = { food: Promise.resolve(), bbq: Promise.resolve() };
   fs.mkdirSync(backupDir, { recursive: true });
   fs.mkdirSync(bbqBackupDir, { recursive: true });
+
+  function withWriteLock(menuId, task) {
+    const key = menuId === "bbq" ? "bbq" : "food";
+    const run = writeQueues[key].then(task, task);
+    writeQueues[key] = run.catch(() => {});
+    return run;
+  }
 
   function menuFiles(menuId) {
     const bbq = menuId === "bbq";
@@ -134,18 +142,35 @@ function createServer({ root = __dirname } = {}) {
   async function backupCurrent(menuId = "food") {
     const files = menuFiles(menuId);
     const contents = await fs.promises.readFile(files.csvPath);
-    const name = `${files.prefix}-${formatStamp()}.csv`;
-    const target = path.join(files.backupDir, name);
-    await fs.promises.writeFile(target, contents, { flag: "wx" });
-    return name;
+    const stamp = formatStamp();
+    for (let attempt = 0; attempt < 25; attempt += 1) {
+      const suffix = attempt === 0 ? "" : `-${attempt}`;
+      const name = `${files.prefix}-${stamp}${suffix}.csv`;
+      const target = path.join(files.backupDir, name);
+      try {
+        await fs.promises.writeFile(target, contents, { flag: "wx" });
+        return name;
+      } catch (error) {
+        if (error.code !== "EEXIST" || attempt === 24) throw error;
+      }
+    }
   }
 
   async function writeCsv(contents, menuId = "food") {
     const files = menuFiles(menuId);
-    const temp = path.join(dataDir, `.${files.prefix}-${process.pid}-${Date.now()}.tmp`);
+    const temp = path.join(dataDir, `.${files.prefix}-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.tmp`);
     try {
       await fs.promises.writeFile(temp, contents, { encoding: "utf8", flag: "wx" });
-      await fs.promises.rename(temp, files.csvPath);
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        try {
+          await fs.promises.rename(temp, files.csvPath);
+          return;
+        } catch (error) {
+          const transient = ["EPERM", "EACCES", "EBUSY"].includes(error.code);
+          if (!transient || attempt === 4) throw error;
+          await new Promise(resolve => setTimeout(resolve, 35 * (attempt + 1)));
+        }
+      }
     } catch (error) {
       await fs.promises.rm(temp, { force: true });
       throw error;
@@ -154,7 +179,17 @@ function createServer({ root = __dirname } = {}) {
 
   function broadcast(revision, menuId = "food") {
     const payload = `event: menu-updated\ndata: ${JSON.stringify({ revision })}\n\n`;
-    for (const response of listeners[menuId]) response.write(payload);
+    for (const response of [...listeners[menuId]]) {
+      try {
+        if (response.destroyed || response.writableEnded) {
+          listeners[menuId].delete(response);
+          continue;
+        }
+        response.write(payload);
+      } catch {
+        listeners[menuId].delete(response);
+      }
+    }
   }
 
   function sendJson(response, status, value) {
@@ -174,7 +209,8 @@ function createServer({ root = __dirname } = {}) {
   }
 
   async function handleApi(request, response, url) {
-    if (!request.socket.remoteAddress?.includes("127.0.0.1") && request.socket.remoteAddress !== "::1") return sendJson(response, 403, { error: "Chỉ cho phép kết nối local." });
+    const remote = request.socket.remoteAddress || "";
+    if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(remote)) return sendJson(response, 403, { error: "Chỉ cho phép kết nối local." });
     const menuId = url.pathname.startsWith("/api/bbq/") ? "bbq" : "food";
     const apiPath = menuId === "bbq" ? url.pathname.replace("/api/bbq", "/api") : url.pathname;
     const files = menuFiles(menuId);
@@ -221,16 +257,20 @@ function createServer({ root = __dirname } = {}) {
       const checked = validateRows(rows, projectRoot, files.categories);
       if (checked.errors.length) return sendJson(response, 400, { errors: checked.errors });
       const output = serializeCsv(checked.rows);
-      const backup = await backupCurrent(menuId);
-      await writeCsv(output, menuId);
-      const revision = crypto.createHash("sha256").update(output, "utf8").digest("hex");
-      broadcast(revision, menuId);
-      return sendJson(response, 200, { ok: true, backup, revision, count: checked.rows.length });
+      return withWriteLock(menuId, async () => {
+        const backup = await backupCurrent(menuId);
+        await writeCsv(output, menuId);
+        const revision = crypto.createHash("sha256").update(output, "utf8").digest("hex");
+        broadcast(revision, menuId);
+        return sendJson(response, 200, { ok: true, backup, revision, count: checked.rows.length });
+      });
     }
 
     if (apiPath === "/api/backup") {
-      const backup = await backupCurrent(menuId);
-      return sendJson(response, 200, { ok: true, backup });
+      return withWriteLock(menuId, async () => {
+        const backup = await backupCurrent(menuId);
+        return sendJson(response, 200, { ok: true, backup });
+      });
     }
 
     if (apiPath === "/api/restore") {
@@ -245,12 +285,14 @@ function createServer({ root = __dirname } = {}) {
       catch (error) { return sendJson(response, 400, { errors: [error.message] }); }
       const checked = validateRows(rows, projectRoot, files.categories);
       if (checked.errors.length) return sendJson(response, 400, { errors: checked.errors });
-      const currentBackup = await backupCurrent(menuId);
-      const output = serializeCsv(checked.rows);
-      await writeCsv(output, menuId);
-      const revision = crypto.createHash("sha256").update(output, "utf8").digest("hex");
-      broadcast(revision, menuId);
-      return sendJson(response, 200, { ok: true, backup: currentBackup, revision, count: checked.rows.length });
+      return withWriteLock(menuId, async () => {
+        const currentBackup = await backupCurrent(menuId);
+        const output = serializeCsv(checked.rows);
+        await writeCsv(output, menuId);
+        const revision = crypto.createHash("sha256").update(output, "utf8").digest("hex");
+        broadcast(revision, menuId);
+        return sendJson(response, 200, { ok: true, backup: currentBackup, revision, count: checked.rows.length });
+      });
     }
     return sendJson(response, 404, { error: "Không tìm thấy API." });
   }
@@ -272,7 +314,17 @@ function createServer({ root = __dirname } = {}) {
       try { pathname = decodeURIComponent(url.pathname); }
       catch { response.writeHead(400).end("Bad path"); return; }
       if (pathname === "/") pathname = "/index.html";
-      if (pathname === "/server.js" || pathname.startsWith("/data/backups/") || pathname.startsWith("/.git/")) { response.writeHead(404).end("Not found"); return; }
+      const lowerPath = pathname.toLowerCase();
+      if (
+        ["/server.js", "/start.bat", "/verify-ui.js", "/.htaccess", "/.gitignore"].includes(lowerPath)
+        || lowerPath.startsWith("/.git/")
+        || lowerPath.startsWith("/data/backups/")
+        || lowerPath.startsWith("/data/bbq-backups/")
+        || lowerPath.startsWith("/tests/")
+        || lowerPath.startsWith("/supabase/")
+        || lowerPath.startsWith("/scripts/")
+        || /\.bak/i.test(lowerPath)
+      ) { response.writeHead(404).end("Not found"); return; }
       const target = path.resolve(projectRoot, `.${pathname}`);
       if (!target.startsWith(`${projectRoot}${path.sep}`)) { response.writeHead(403).end("Forbidden"); return; }
       let stat;

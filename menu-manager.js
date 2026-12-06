@@ -14,7 +14,9 @@
   const COLUMNS = ["stt", "id", "name", "category", "description", "ingredients", "cooking_method", "price", "unit", "status", "image", "note"];
   const $ = selector => document.querySelector(selector);
   const body = $("#menu-rows");
-  let rows = [], selectedId = "", baseline = "", dirty = false, importText = "", importValid = false, saving = false, undoStack = [];
+  const isLocalHost = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const VALID_STATUSES = new Set(STATUSES.map(([id]) => id));
+  let rows = [], selectedId = "", baseline = "[]", dirty = false, importText = "", importValid = false, saving = false, undoStack = [], readOnlyMode = false, eventSource = null;
   const categoryNames = new Map(CATEGORIES);
   const money = new Intl.NumberFormat("vi-VN");
   $("#category-filter").innerHTML = '<option value="">Tất cả danh mục</option>' +
@@ -35,9 +37,10 @@
   }
   function markDirty() {
     dirty = normalized() !== baseline;
-    $("#dirty-state").textContent = dirty ? "Có thay đổi chưa lưu" : "Đã đồng bộ với file";
-    $("#dirty-state").className = dirty ? "dirty" : "saved";
+    $("#dirty-state").textContent = readOnlyMode ? "Chế độ tĩnh (chỉ xem)" : (dirty ? "Có thay đổi chưa lưu" : "Đã đồng bộ với file");
+    $("#dirty-state").className = readOnlyMode ? "saved" : (dirty ? "dirty" : "saved");
     updateStats();
+    updateSaveState();
   }
   async function api(url, options = {}) {
     const path = API_PREFIX ? `${API_PREFIX}${url.replace(/^\/api/, "")}` : url;
@@ -87,12 +90,28 @@
       </tr>`;
     }).join("");
     $("#visible-count").textContent = `${shown.length} / ${rows.length} món`;
+    if (readOnlyMode) {
+      for (const control of body.querySelectorAll("input, select, textarea")) {
+        control.disabled = true;
+      }
+    }
     updateStats(); updateSelectionActions();
   }
   function updateSaveState() {
     const hasRows = rows.length > 0;
+    const hint = $("#save-hint");
+    if (readOnlyMode) {
+      $("#save").disabled = true;
+      $("#cancel").disabled = true;
+      hint?.classList.remove("dirty");
+      $("#save-hint-label").textContent = "CHẾ ĐỘ TĨNH (CHỈ XEM)";
+      $("#save-hint-detail").textContent = "Trang đang chạy trên máy chủ tĩnh không có API lưu CSV. Bạn vẫn có thể xem, lọc và xuất CSV.";
+      return;
+    }
+
     $("#save").disabled = !hasRows || saving;
     $("#cancel").disabled = !dirty || saving;
+    hint?.classList.toggle("dirty", dirty);
 
     if (!hasRows) {
       $("#save-hint-label").textContent = "Chuẩn bị tải…";
@@ -118,6 +137,13 @@
     $("#category-counts").innerHTML = CATEGORIES.map(([id, name]) => `<span class="category-chip">${name}<b>${rows.filter(row => row.category === id).length}</b></span>`).join("");
   }
   function updateSelectionActions() {
+    if (readOnlyMode) {
+      for (const id of ["add", "duplicate", "delete", "undo", "hide", "sold-out", "restore", "import", "backup", "restore-backup", "backup-list"]) {
+        const node = $(`#${id}`);
+        if (node) node.disabled = true;
+      }
+      return;
+    }
     const selected = rows.find(row => row.id === selectedId), hasSelection = Boolean(selected);
     for (const id of ["duplicate", "delete", "hide", "sold-out", "restore"]) $(`#${id}`).disabled = !hasSelection;
     if (selected) {
@@ -167,15 +193,87 @@
   function newRow(values = {}) {
     return { stt: String(rows.length + 1), id: nextId(), name: "", category: CATEGORIES[0][0], description: "", ingredients: "", cooking_method: "", price: "", unit: "", status: "pending", image: "", note: "", ...values };
   }
+  function applyStaticModeUI() {
+    readOnlyMode = true;
+    if (eventSource) {
+      eventSource.close();
+      eventSource = null;
+    }
+    const conn = document.querySelector(".connection");
+    if (conn) conn.innerHTML = "<i></i> STATIC · CHỈ XEM";
+    const backupSelect = $("#backup-list");
+    if (backupSelect) {
+      backupSelect.innerHTML = '<option value="">Không khả dụng ở chế độ tĩnh</option>';
+      backupSelect.disabled = true;
+    }
+    updateSelectionActions();
+    updateSaveState();
+  }
+  function csvTextToRows(text) {
+    const matrix = parseCsv(text);
+    if (!matrix.length) throw new Error("CSV không có dữ liệu.");
+    const headers = matrix[0].map(cell => cell.trim());
+    const missingCols = COLUMNS.filter(key => !headers.includes(key));
+    if (missingCols.length) throw new Error(`Thiếu cột bắt buộc: ${missingCols.join(", ")}`);
+    return matrix.slice(1)
+      .filter(line => line.some(cell => cell !== ""))
+      .map(line => Object.fromEntries(COLUMNS.map(key => [key, String(line[headers.indexOf(key)] ?? "")])));
+  }
+  function connectEvents() {
+    if (!isLocalHost || readOnlyMode || eventSource || typeof EventSource === "undefined") return;
+    eventSource = new EventSource(API_PREFIX ? `${API_PREFIX}/events` : "/api/events");
+    eventSource.addEventListener("menu-updated", event => {
+      try {
+        const message = JSON.parse(event.data);
+        if (dirty) { setStatus(`Menu được cập nhật ở tab khác (${message.revision.slice(0, 8)}). Lưu hoặc Làm mới để đồng bộ.`, "warning"); return; }
+        load({ force: true });
+      } catch (_) {}
+    });
+    eventSource.addEventListener("error", () => {
+      if (readOnlyMode || eventSource?.readyState === EventSource.CLOSED) {
+        eventSource?.close();
+        eventSource = null;
+      }
+    });
+  }
   async function load({ force = false } = {}) {
     if (dirty && !force && !window.confirm(`Bỏ các thay đổi chưa lưu và đọc lại ${MENU_FILE}?`)) return;
     try {
-      const result = await api("/api/menu");
-      rows = result.rows.map(row => Object.fromEntries(COLUMNS.map(key => [key, String(row[key] ?? "")])));
+      let loadedRows = null;
+      if (isLocalHost) {
+        try {
+          const result = await api("/api/menu");
+          if (Array.isArray(result?.rows)) {
+            readOnlyMode = false;
+            loadedRows = result.rows.map(row => Object.fromEntries(COLUMNS.map(key => [key, String(row[key] ?? "")])));
+          }
+        } catch (_) {
+          readOnlyMode = true;
+        }
+      } else {
+        readOnlyMode = true;
+      }
+
+      if (!loadedRows) {
+        const csvResponse = await fetch(`./${DATA_FILE}`, { cache: "no-store" });
+        if (!csvResponse.ok) throw new Error(`Không tải được ./${DATA_FILE} (${csvResponse.status}).`);
+        loadedRows = csvTextToRows(await csvResponse.text());
+        applyStaticModeUI();
+      }
+
+      rows = loadedRows;
       baseline = normalized(); dirty = false;
       undoStack = []; $("#undo").disabled = true;
       if (!rows.some(row => row.id === selectedId)) selectedId = rows[0]?.id || "";
-      render(); await refreshBackups(); setStatus(`Đã đọc ${rows.length} món từ ${DATA_FILE}.`, "success");
+      render();
+      markDirty();
+      if (readOnlyMode) {
+        setStatus(`Đang mở ở chế độ tĩnh (chỉ xem & xuất CSV). Để chỉnh sửa và lưu file, hãy chạy start.bat trên máy local.`, "warning");
+      } else {
+        connectEvents();
+        await refreshBackups();
+        setStatus(`Đã đọc ${rows.length} món từ ${DATA_FILE}.`, "success");
+      }
     } catch (error) { setStatus(`Không đọc được ${MENU_FILE}: ${error.message}`, "error"); }
   }
 
@@ -250,24 +348,15 @@
   }
 
   function cancelChanges() {
-    if (saving) return;
-    const previous = undoStack.pop();
-    if (previous) {
-      rows = previous;
-      if (!rows.some(row => row.id === selectedId)) selectedId = rows[0]?.id || "";
-      $("#undo").disabled = undoStack.length === 0;
-      render();
-      markDirty();
-      setStatus("Đã hủy lại thay đổi gần nhất. Bấm LƯU THAY ĐỔI để ghi vào file.", "warning");
-    } else {
-      rows = JSON.parse(JSON.stringify(baseline));
-      selectedId = rows[0]?.id || "";
-      undoStack = [];
-      $("#undo").disabled = true;
-      render();
-      updateSaveState();
-      setStatus(`Đã hủy tất cả thay đổi chưa lưu. Dữ liệu đã khớp file ${MENU_FILE}.`, "success");
-    }
+    if (saving || readOnlyMode) return;
+    if (dirty && !window.confirm("Hủy toàn bộ thay đổi chưa lưu và khôi phục dữ liệu gốc từ file?")) return;
+    rows = JSON.parse(baseline || "[]");
+    selectedId = rows.some(row => row.id === selectedId) ? selectedId : (rows[0]?.id || "");
+    undoStack = [];
+    $("#undo").disabled = true;
+    render();
+    markDirty();
+    setStatus(`Đã hủy tất cả thay đổi chưa lưu. Dữ liệu đã khớp file ${MENU_FILE}.`, "success");
   }
 
   async function refreshBackups() {
@@ -313,7 +402,9 @@
         else if (ids.has(row.id.trim())) errors.push(`Dòng ${i + 2}: ID trùng ${row.id}.`);
         ids.add(row.id.trim());
         if (!row.name.trim()) errors.push(`Dòng ${i + 2}: thiếu tên món.`);
-        if (row.price.trim() && (!/^\d+$/.test(row.price.trim()) || Number(row.price) <= 0)) errors.push(`Dòng ${i + 2}: giá không hợp lệ.`);
+        if (!categoryNames.has(row.category.trim())) errors.push(`Dòng ${i + 2}: danh mục không hợp lệ (${row.category}).`);
+        if (row.status.trim() && !VALID_STATUSES.has(row.status.trim())) errors.push(`Dòng ${i + 2}: trạng thái không hợp lệ (${row.status}).`);
+        if (row.price.trim() && (!/^\d+$/.test(row.price.trim()) || !Number.isSafeInteger(Number(row.price)) || Number(row.price) <= 0)) errors.push(`Dòng ${i + 2}: giá không hợp lệ.`);
       });
       preview.textContent = `${entries.length} món trong file. Xem trước: ${entries.slice(0, 5).map(row => `${row.name} · ${row.id}`).join("\n")}${entries.length > 5 ? "\n…" : ""}`;
       errorBox.hidden = errors.length === 0; errorBox.textContent = errors.join("\n");
@@ -341,10 +432,15 @@
   }
   async function exportCsv() {
     try {
-      const response = await fetch(`${API_PREFIX}/menu.csv`, { cache: "no-store" });
+      const exportUrl = readOnlyMode
+        ? `./${DATA_FILE}`
+        : (API_PREFIX ? `${API_PREFIX}/menu.csv` : "/api/menu.csv");
+      const response = await fetch(exportUrl, { cache: "no-store" });
       if (!response.ok) throw new Error(`Không tải được ${MENU_FILE}.`);
       const blob = await response.blob(), link = document.createElement("a"), url = URL.createObjectURL(blob);
-      link.href = url; link.download = MENU_FILE; link.click(); URL.revokeObjectURL(url); setStatus(`Đã xuất ${MENU_FILE}.`, "success");
+      link.href = url; link.download = MENU_FILE; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus(`Đã xuất ${MENU_FILE}.`, "success");
     } catch (error) { setStatus(error.message, "error"); }
   }
   async function addRow() {
@@ -385,9 +481,24 @@
   for (const selector of ["#category-filter", "#status-filter", "#sort"]) $(selector).addEventListener("change", render);
   body.addEventListener("click", event => {
     const image = event.target.closest("[data-image]");
-    if (image) { $("#large-image").src = `/${image.dataset.image.replace(/^\.\//, "")}`; $("#large-image-name").textContent = image.dataset.name; $("#image-dialog").showModal(); return; }
+    if (image) {
+      const cleanPath = String(image.dataset.image || "").trim().replace(/^\.\//, "").replace(/^\/+/, "");
+      if (cleanPath && !cleanPath.includes("..") && !/^(?:javascript|data|vbscript):/i.test(cleanPath)) {
+        $("#large-image").src = `./${cleanPath}`;
+        $("#large-image-name").textContent = image.dataset.name;
+        $("#image-dialog").showModal();
+      }
+      return;
+    }
     const row = event.target.closest("tr[data-id]"); if (row && !event.target.closest("input,select,textarea,button")) setSelected(row);
   });
+  body.addEventListener("error", event => {
+    const img = event.target;
+    if (img instanceof HTMLImageElement && !img.dataset.fallbackApplied) {
+      img.dataset.fallbackApplied = "1";
+      img.src = "./assets/menu/combo.svg";
+    }
+  }, true);
   body.addEventListener("focusin", event => { const row = event.target.closest("tr[data-id]"); if (row && row.dataset.id !== selectedId) setSelected(row); });
   body.addEventListener("input", onFieldChange);
   body.addEventListener("change", onFieldChange);
@@ -419,13 +530,7 @@
   $("#confirm-import").addEventListener("click", importCsv);
   $("#close-image").addEventListener("click", () => $("#image-dialog").close());
   $("#image-dialog").addEventListener("click", event => { if (event.target === $("#image-dialog")) $("#image-dialog").close(); });
-  window.addEventListener("beforeunload", event => { if (dirty) { event.preventDefault(); event.returnValue = ""; } });
-  const events = new EventSource(API_PREFIX ? `${API_PREFIX}/events` : "/api/events");
-  events.addEventListener("menu-updated", event => {
-    const message = JSON.parse(event.data);
-    if (dirty) { setStatus(`Menu được cập nhật ở tab khác (${message.revision.slice(0, 8)}). Lưu hoặc Làm mới để đồng bộ.`, "warning"); return; }
-    load({ force: true });
-  });
+  window.addEventListener("beforeunload", event => { if (dirty && !readOnlyMode) { event.preventDefault(); event.returnValue = ""; } });
 
   load({ force: true });
 })();

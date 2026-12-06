@@ -18,11 +18,16 @@
     { id: "do-uong", name: "Đồ uống", image: "./assets/menu/combo.svg" }
   ];
 
+  const existingItems = Array.isArray(window.LDM_FOOD_MENU?.items)
+    ? window.LDM_FOOD_MENU.items.slice()
+    : [];
+  const apiModes = {};
+
   const menu = window.LDM_FOOD_MENU = {
     pendingLabel: "Chờ xác nhận",
     categories,
     localCategories: categories.slice(),
-    items: [],
+    items: existingItems,
     orderForDisplay(items) {
       return [...items].sort(
         (a, b) => Number(b.isNew === true) - Number(a.isNew === true)
@@ -30,13 +35,28 @@
     }
   };
 
+  function isLocalHostname() {
+    return ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  }
+
+  function sanitizeImagePath(raw) {
+    const text = String(raw || "").trim().replace(/\\/g, "/");
+    if (!text || /^(?:javascript|data|vbscript):/i.test(text) || text.includes("..")) {
+      return null;
+    }
+    if (/^https?:\/\//i.test(text)) {
+      return text;
+    }
+    return text.startsWith("./") ? text : `./${text.replace(/^\/+/, "")}`;
+  }
+
   function parseCSV(text) {
     const rows = [];
     let row = [];
     let field = "";
     let quoted = false;
 
-    text = text.replace(/^\uFEFF/, "");
+    text = String(text ?? "").replace(/^\uFEFF/, "");
 
     for (let i = 0; i < text.length; i++) {
       const char = text[i];
@@ -56,14 +76,19 @@
       } else if (char === ",") {
         row.push(field);
         field = "";
-      } else if (char === "\n") {
+      } else if (char === "\n" || char === "\r") {
+        if (char === "\r" && next === "\n") i++;
         row.push(field);
         if (row.some(value => value.trim() !== "")) rows.push(row);
         row = [];
         field = "";
-      } else if (char !== "\r") {
+      } else {
         field += char;
       }
+    }
+
+    if (quoted) {
+      throw new Error("CSV có dấu ngoặc kép chưa đóng.");
     }
 
     row.push(field);
@@ -72,6 +97,12 @@
     if (!rows.length) throw new Error("CSV menu is empty.");
 
     const headers = rows.shift().map(value => value.trim());
+    for (const required of ["id", "name", "category"]) {
+      if (!headers.includes(required)) {
+        throw new Error(`CSV menu missing required column: ${required}`);
+      }
+    }
+
     return rows.map(values => {
       const record = {};
       headers.forEach((header, index) => {
@@ -86,7 +117,8 @@
       .filter(row => row.id && row.status !== "hidden")
       .map(row => {
         const price = Number(row.price);
-        const validPrice = Number.isSafeInteger(price) && price > 0;
+        const unit = row.unit ? row.unit.trim() : "";
+        const validPrice = Number.isSafeInteger(price) && price > 0 && Boolean(unit);
 
         return {
           id: row.id,
@@ -96,12 +128,10 @@
           description: row.description || null,
           ingredients: row.ingredients || null,
           preparation: row.cooking_method || null,
-          image: row.image
-            ? row.image.replace(/^\//, "./").replace(/^\.\//, "./")
-            : null,
+          image: sanitizeImagePath(row.image),
           price: validPrice ? price : null,
           priceConfirmed: validPrice,
-          unit: row.unit || null,
+          unit: unit || null,
           availabilityStatus: row.status || "pending",
           available: row.status === "available"
             ? true
@@ -127,21 +157,22 @@
 
   async function load(target = menu, menuId = "food") {
     const apiPath = menuId === "bbq" ? "/api/bbq/menu" : "/api/menu";
-    const isLocal = ["localhost", "127.0.0.1", "[::1]"]
-      .includes(location.hostname);
+    const isLocal = isLocalHostname();
 
     if (isLocal) {
-      const response = await fetch(apiPath, { cache: "no-store" });
-      if (!response.ok) {
-        throw new Error(`Menu server returned ${response.status}`);
+      try {
+        const response = await fetch(apiPath, { cache: "no-store" });
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data?.rows)) {
+            apiModes[menuId] = true;
+            return updateMenu(data.rows, target, data.revision, menuId);
+          }
+        }
+      } catch (_) {
+        // Fall back to static CSV when local server API is unavailable.
       }
-
-      const data = await response.json();
-      if (!Array.isArray(data.rows)) {
-        throw new Error("Menu response is missing rows.");
-      }
-
-      return updateMenu(data.rows, target, data.revision, menuId);
+      apiModes[menuId] = false;
     }
 
     const csvUrl = new URL(menuId === "bbq" ? "./data/bbq-menu.csv" : "./data/menu.csv", document.baseURI);
@@ -158,10 +189,9 @@
   }
 
   function connect(menuId = "food") {
-    const isLocal = ["localhost", "127.0.0.1", "[::1]"]
-      .includes(location.hostname);
-
-    if (!isLocal) return null;
+    if (!isLocalHostname() || apiModes[menuId] === false || typeof EventSource === "undefined") {
+      return null;
+    }
 
     const eventKey = `__LDM_LOCAL_MENU_EVENTS_${menuId}`;
     if (window[eventKey]) {
@@ -174,6 +204,13 @@
       load(menuId === "bbq" ? window.LDM_BBQ_MENU : menu, menuId).catch(error =>
         console.error(`Could not refresh ${menuId} menu.`, error.message)
       );
+    });
+
+    events.addEventListener("error", () => {
+      if (events.readyState === EventSource.CLOSED) {
+        events.close();
+        delete window[eventKey];
+      }
     });
 
     window[eventKey] = events;

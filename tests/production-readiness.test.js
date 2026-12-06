@@ -70,13 +70,13 @@ test("service worker versions and precaches BBQ manager dependencies and CSV ima
   const sw = read("sw.js");
   const version = sw.match(/const CACHE = "([^"]+)"/)?.[1];
   const filesBlock = sw.match(/const FILES = \[([\s\S]*?)\n\];/)?.[1];
-  assert.equal(version, "ldm-experience-v19");
+  assert.equal(version, "ldm-experience-v20");
   assert.ok(filesBlock);
   assert.match(sw, /cache\.addAll\(FILES\.map\(file => new Request\(new URL\(file, self\.registration\.scope\), \{ cache: "reload" \}\)\)\)/);
   const files = new Set([...filesBlock.matchAll(/"([^"]+)"/g)].map(match => match[1]));
   for (const file of [
     "./bbq-menu.js", "./bbq-manager.html", "./menu-manager.js",
-    "./menu-manager.css", "./menu-manager-ui.css", "./data/bbq-menu.csv"
+    "./menu-manager.css", "./menu-manager-ui.css", "./data/menu.csv", "./data/bbq-menu.csv", "./icon-192.png"
   ]) {
     assert.ok(files.has(file), `missing service worker precache entry ${file}`);
   }

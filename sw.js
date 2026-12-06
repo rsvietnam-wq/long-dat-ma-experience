@@ -1,9 +1,9 @@
-const CACHE = "ldm-experience-v19";
+const CACHE = "ldm-experience-v20";
 const FILES = [
   "./", "./index.html", "./styles.css", "./food-order.css", "./food-detail.css", "./app.js",
   "./config.js", "./local-menu.js", "./food-order.js", "./food-menu.js", "./bbq-menu.js",
   "./bbq-manager.html", "./menu-manager.html", "./menu-manager.js", "./menu-manager.css", "./menu-manager-ui.css",
-  "./data/bbq-menu.csv", "./manifest.webmanifest",
+  "./data/menu.csv", "./data/bbq-menu.csv", "./manifest.webmanifest", "./icon-192.png",
   "./assets/LONG_DAT_MA_FOOD_IMAGES/food-image-library.js",
   "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/banh-mi-op-la.jpg",
   "./assets/LONG_DAT_MA_FOOD_IMAGES/food-images/dau-hu-sot-ca.jpg",
@@ -55,10 +55,50 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const requestUrl = new URL(event.request.url);
   if (event.request.method !== "GET" || requestUrl.origin !== self.location.origin) return;
-  if (requestUrl.pathname.startsWith("/api/")) return;
-  if (/\/(admin(?:\.html)?|public-data\.js|supabase-config\.js|admin\.js)$/.test(requestUrl.pathname)) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).catch(() => {
-    if (event.request.mode === "navigate") return caches.match("./index.html");
-    return Response.error();
-  })));
+  if (requestUrl.pathname.startsWith("/api/") || requestUrl.pathname.includes("/api/")) return;
+  if (/(?:^|\/)(admin(?:\.html)?|public-data\.js|supabase-config\.js|admin\.js)$/.test(requestUrl.pathname)) return;
+
+  const isMutable = event.request.mode === "navigate"
+    || requestUrl.pathname.endsWith("/")
+    || /\.(?:html|js|css|csv|webmanifest)$/i.test(requestUrl.pathname);
+
+  if (isMutable) {
+    const cacheMode = /\.(?:csv)$|\/config\.js$/i.test(requestUrl.pathname) ? "no-store" : "no-cache";
+    event.respondWith(
+      fetch(new Request(event.request, { cache: cacheMode }))
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(event.request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request, { ignoreSearch: true }).then(cached => {
+          if (cached) return cached;
+          if (event.request.mode === "navigate") return caches.match("./index.html");
+          return Response.error();
+        }))
+    );
+    return;
+  }
+
+  if (/\.(?:jpg|jpeg|png|svg|webp|ico)$/i.test(requestUrl.pathname)) {
+    event.respondWith(
+      caches.match(event.request, { ignoreSearch: true }).then(cached => {
+        if (cached) return cached;
+        return fetch(event.request).then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(event.request, copy)).catch(() => {});
+          }
+          return response;
+        }).catch(() => Response.error());
+      })
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(event.request).then(cached => cached || fetch(event.request).catch(() => Response.error()))
+  );
 });

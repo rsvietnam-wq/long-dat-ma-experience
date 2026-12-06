@@ -67,6 +67,9 @@ window.LDM_FOOD_ORDER = (() => {
     lines.push(`Tổng tiền: ${orderTotal === null ? (guest.partyRequest ? "Chờ xác nhận" : "Chờ cập nhật") : formatMoney(orderTotal)}`, "", `Ghi chú: ${guest.note || "Không có"}`, "", guest.partyRequest ? "Đây là yêu cầu đặt tiệc, chưa phải xác nhận đặt tiệc. Vui lòng kiểm tra và gửi tin nhắn WhatsApp." : "Vui lòng kiểm tra và gửi tin nhắn WhatsApp để đặt món.");
     return lines.join("\n");
   };
-  const whatsappUrl = (phone, message) => `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = (phone, message) => {
+    const cleanPhone = String(phone ?? "").replace(/\D/g, "");
+    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  };
   return { formatMoney, add, changeQuantity, remove, lineTotal, total, readCart, writeCart, buildMessage, whatsappUrl };
 })();
