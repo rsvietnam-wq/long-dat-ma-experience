@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-labelledby="title description">
+  <title id="title">Minh họa tay ga phong cách thanh lịch</title>
+  <desc id="description">Minh họa vector tham khảo cho Yamaha Nozza Grande 125, không phải ảnh xe thật.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#382d32"/><stop offset="1" stop-color="#171617"/></linearGradient>
+    <linearGradient id="paint" x2=".9" y2="1"><stop stop-color="#f0d7c6"/><stop offset=".55" stop-color="#bd8478"/><stop offset="1" stop-color="#754f55"/></linearGradient>
+    <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#e8e0d1"/><stop offset="1" stop-color="#988e82"/></linearGradient>
+  </defs>
+  <rect width="960" height="560" rx="34" fill="url(#bg)"/>
+  <circle cx="753" cy="105" r="122" fill="#e4af85" opacity=".1"/>
+  <path d="M66 438H894" stroke="#e5c4a0" stroke-opacity=".3" stroke-width="2"/>
+  <text x="64" y="82" fill="#f3d9b8" font-family="Arial,sans-serif" font-size="21" letter-spacing="5">MINH HỌA DÒNG XE</text>
+  <text x="64" y="126" fill="#fffaf0" font-family="Arial,sans-serif" font-size="31" font-weight="700">NOZZA GRANDE 125 · THANH LỊCH</text>
+  <g fill="#111315" stroke="#e1d8ca" stroke-width="10"><circle cx="290" cy="382" r="76"/><circle cx="690" cy="382" r="76"/></g>
+  <g fill="none" stroke="#9d9287" stroke-width="5"><circle cx="290" cy="382" r="48"/><circle cx="690" cy="382" r="48"/><path d="M290 334v96m-48-48h96m352-48v96m-48-48h96"/></g>
+  <path d="M290 382l113-111 82 111H358l-68-87m197 87 108-57 95 57" fill="none" stroke="url(#metal)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M403 270q42-44 99-29l48 32 19 52-57 31-123-22-34-37z" fill="url(#paint)" stroke="#f1ded0" stroke-width="4"/>
+  <path d="M400 268l-52-39-45-1-5 17 68 33 28 31" fill="url(#paint)" stroke="#ead4c3" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M354 232l-30-43-21 1 4 25 37 25m220 10 34-46 60-8 12 13-58 21-22 46" fill="none" stroke="#e9ddce" stroke-width="8" stroke-linecap="round"/>
+  <path d="M485 337q42 2 62 25l-11 20h-89l-25-24z" fill="#544347" stroke="#d3b9a7" stroke-width="4"/>
+  <path d="M378 343l-26 39m217-47 15 47" stroke="#dcb98a" stroke-width="7" stroke-linecap="round"/>
+  <path d="M272 382h36m364 0h36" stroke="#fff1d2" stroke-width="5"/>
+  <path d="M456 284q18-20 44-12" fill="none" stroke="#fff1d2" stroke-width="4" opacity=".8"/>
+</svg>

@@ -1,0 +1,123 @@
+.motorbike-page{--bike-gold:#d7b66a;background:#11100d}
+.motorbike-manager-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--bike-gold);padding:11px 14px;color:var(--bike-gold);font-size:9px;letter-spacing:1px}
+.motorbike-hero{padding:90px 10vw 70px;background:radial-gradient(ellipse at 80% 8%,#58431b55 0,transparent 42%),#11100d}
+.motorbike-hero h1{max-width:780px;margin:18px 0;font:500 clamp(38px,5.4vw,70px)/1.1 'Playfair Display',serif}
+.motorbike-hero>p:not(.eyebrow){max-width:730px;color:#b7b1a4;font-size:14px;line-height:1.8}
+.motorbike-hero-notice{display:grid;gap:8px;max-width:800px;margin-top:30px;padding:18px 20px;border:1px solid #785d2a;background:#241e12;color:#d9d0bc;font-size:12px;line-height:1.7}
+.motorbike-hero-notice strong{color:#f2c96f;font-size:10px;letter-spacing:1.5px}
+.motorbike-catalog-section,.motorbike-policy{padding:66px 10vw}
+.motorbike-catalog-section{background:#15140f}
+.motorbike-section-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:18px}
+.motorbike-section-heading h2,.motorbike-policy h2{margin:8px 0 0;font:500 clamp(30px,4vw,44px)/1.2 'Playfair Display',serif}
+.motorbike-filter-label{display:grid;gap:7px;color:#b7b1a4;font-size:10px}
+.motorbike-filter-label select{min-width:190px;background:#100f0c;border:1px solid #373329;padding:11px 12px;color:#f4f0e6;font:12px 'DM Sans',sans-serif}
+.motorbike-status{min-height:20px;color:#c7b98e;font-size:12px}
+.motorbike-status.error{color:#ffb1a8}
+.motorbike-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.motorbike-card{overflow:hidden;background:#1a1914;border:1px solid #39352a}
+.motorbike-photo-wrap{position:relative;aspect-ratio:16/9;background:#25221a}
+.motorbike-photo{display:block;width:100%;height:100%;object-fit:cover}
+.motorbike-photo-label{position:absolute;left:12px;top:12px;padding:7px 10px;background:#11100de8;color:#f2c96f;font-size:9px;letter-spacing:1px}
+.motorbike-card-body{padding:20px}
+.motorbike-card-kicker{margin:0 0 8px;color:#d7b66a;font-size:9px;letter-spacing:1.5px;text-transform:uppercase}
+.motorbike-card h3{margin:0;font:500 25px/1.2 'Playfair Display',serif}
+.motorbike-card-description{min-height:58px;margin:10px 0 16px;color:#b7b1a4;font-size:12px;line-height:1.7}
+.motorbike-facts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.motorbike-facts span{padding:6px 9px;border:1px solid #383329;color:#d3c8ae;font-size:10px}
+.motorbike-price-status{margin:0 0 10px;color:#f0c66b;font-size:9px;font-weight:700;letter-spacing:1px}
+.motorbike-price-table{width:100%;border-collapse:collapse;font-size:11px}
+.motorbike-price-table th,.motorbike-price-table td{padding:9px 0;border-bottom:1px solid #373329;text-align:left}
+.motorbike-price-table th{color:#a7a092;font-weight:400}
+.motorbike-price-table td{text-align:right;color:#f4f0e6;font-weight:600}
+.motorbike-deposit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.motorbike-deposit div{padding:11px;background:#12110d;border:1px solid #373329}
+.motorbike-deposit small{display:block;color:#a7a092;font-size:9px}
+.motorbike-deposit strong{display:block;margin-top:5px;color:#f2c96f;font-size:14px}
+.motorbike-card-note{margin:13px 0 0;color:#9d9687;font-size:10px;line-height:1.6}
+.motorbike-attribution{margin:10px 0 0;color:#8f8879;font-size:9px;line-height:1.6}
+.motorbike-attribution a{text-decoration:underline;text-underline-offset:2px}
+.motorbike-order-disabled{display:block;width:100%;margin-top:16px;padding:12px;border:1px solid #4d4739;background:#25231d;color:#aaa394;font-size:9px;font-weight:700;letter-spacing:1px;cursor:not-allowed}
+.motorbike-policy{background:#11100d}
+.motorbike-policy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:25px}
+.motorbike-policy-grid article{padding:20px;background:#1a1914;border:1px solid #373329}
+.motorbike-policy-grid h3{margin:0;color:#f1d58f;font:500 20px 'Playfair Display',serif}
+.motorbike-policy-grid p,.motorbike-source-note{color:#aaa394;font-size:11px;line-height:1.8}
+.motorbike-source-note{margin-top:22px}
+.motorbike-request-section{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:34px;padding:70px 10vw;background:#1a1914}
+.motorbike-request-intro h2{margin:8px 0;font:500 clamp(30px,4vw,46px)/1.2 'Playfair Display',serif}
+.motorbike-request-intro>p:last-child{max-width:480px;color:#b7b1a4;font-size:13px;line-height:1.85}
+.motorbike-request-form{min-width:0;padding:22px;background:#11100d;border:1px solid #39352a}
+.motorbike-request-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.motorbike-request-fields label{display:grid;gap:6px;min-width:0;color:#c6bead;font-size:10px}
+.motorbike-request-fields label.wide{grid-column:1/-1}
+.motorbike-request-fields input,.motorbike-request-fields select,.motorbike-request-fields textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #373329;background:#171611;color:#f4f0e6;font:12px 'DM Sans',sans-serif}
+.motorbike-request-fields input:focus,.motorbike-request-fields select:focus,.motorbike-request-fields textarea:focus{outline:1px solid #d7b66a}
+.motorbike-estimate{margin-top:16px;padding:16px;background:#1b1913;border:1px solid #534526}
+.motorbike-estimate>p{margin:0 0 10px;color:#f0c66b;font-size:11px;line-height:1.6}
+.motorbike-estimate dl{display:grid;gap:8px;margin:0}
+.motorbike-estimate dl div{display:flex;justify-content:space-between;gap:15px;color:#c1b9a8;font-size:11px}
+.motorbike-estimate dd{margin:0;color:#f4f0e6;text-align:right;font-weight:600}
+.motorbike-estimate dl div.total{padding-top:10px;border-top:1px solid #534526;color:#f2d18a;font-weight:700}
+.motorbike-estimate dl div.total dd{color:#f2d18a}
+.motorbike-estimate small,.motorbike-request-note{display:block;margin-top:12px;color:#aaa394;font-size:10px;line-height:1.7}
+.motorbike-request-status{margin:15px 0;color:#c7b98e;font-size:11px;line-height:1.6}
+.motorbike-request-status.error{color:#ffb1a8}
+.motorbike-request-status.success{color:#9fe0ad}
+.motorbike-request-form #rental-submit{width:100%;justify-content:center}
+.motorbike-request-form #rental-submit:disabled{opacity:.55;cursor:not-allowed}
+.motorbike-request-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.motorbike-request-actions .button,.motorbike-request-actions .gold-btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:12px;border:1px solid #6b5b36;background:#1a1914;color:#f4f0e6;font:700 10px 'DM Sans',sans-serif;letter-spacing:.7px;text-align:center;cursor:pointer}
+.motorbike-request-actions .gold-btn{grid-column:1/-1;background:#d7b66a;color:#16140f}
+.motorbike-request-actions .button.gold{background:#d7b66a;color:#16140f}
+.motorbike-request-actions button:disabled{opacity:.48;cursor:not-allowed}
+.motorbike-request-actions button:not(:disabled):hover,.motorbike-request-actions button:not(:disabled):focus-visible{border-color:#f0d48b;outline:1px solid #f0d48b}
+@media(max-width:800px){.motorbike-hero,.motorbike-catalog-section,.motorbike-policy{padding-left:7vw;padding-right:7vw}.motorbike-policy-grid{grid-template-columns:1fr}}
+@media(max-width:800px){.motorbike-request-section{grid-template-columns:1fr;padding-left:7vw;padding-right:7vw}}
+@media(max-width:560px){.motorbike-hero{padding-top:55px}.motorbike-section-heading{align-items:stretch;flex-direction:column}.motorbike-filter-label select{width:100%}.motorbike-grid{grid-template-columns:1fr}.motorbike-card-description{min-height:0}.motorbike-manager-link{padding:9px;font-size:8px}.motorbike-page footer{align-items:flex-start}.motorbike-request-form{padding:15px}.motorbike-request-fields{grid-template-columns:1fr}.motorbike-request-fields label.wide{grid-column:auto}.motorbike-estimate dl div{font-size:10px}}
+.motorbike-book-button{display:block;width:100%;margin-top:16px;padding:13px;border:1px solid #d7b66a;background:#d7b66a;color:#16140f;font-size:10px;font-weight:800;letter-spacing:1.2px;cursor:pointer}
+.motorbike-book-button:hover,.motorbike-book-button:focus-visible{background:#f0d48b}
+.motorbike-book-note{display:block;margin-top:8px;color:#aaa394;font-size:10px;line-height:1.6}
+.rental-selected-bike{margin-top:16px;padding:16px;background:#1a1914;border:1px solid #534526}
+.rental-selected-bike h3{margin:0;color:#f2d18a;font:500 21px 'Playfair Display',serif}
+.rental-selected-bike p,.rental-selected-bike small{color:#b7b1a4;font-size:11px;line-height:1.7}
+.rental-selected-bike dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}
+.rental-selected-bike dl div{display:flex;justify-content:space-between;gap:8px;font-size:10px}
+.rental-selected-bike dt{color:#aaa394}
+.rental-selected-bike dd{margin:0;color:#f4f0e6;text-align:right;font-weight:600}
+.motorbike-estimate-equation{margin:12px 0 0!important;color:#f2d18a!important;font-weight:700}
+.rental-confirmation{padding:70px 10vw;background:#11100d;color:#f4f0e6;scroll-margin-top:24px}
+.rental-confirmation h2{margin:8px 0 18px;font:500 clamp(30px,4vw,46px)/1.2 'Playfair Display',serif}
+.rental-confirmation>p:not(.eyebrow){color:#c7b98e;font-size:12px;line-height:1.7}
+.rental-confirmation-summary{margin:20px 0;padding:22px;background:#1a1914;border:1px solid #534526;color:#d9d0bc;font-size:12px;line-height:1.8}
+.rental-confirmation-summary h3{margin-top:0;color:#f2d18a;font:500 22px 'Playfair Display',serif}
+.rental-confirmation-summary .contract-draft-label{color:#f2c96f;font-size:10px;font-weight:700}
+.rental-contract-details{margin-top:18px;background:#e8e6e1;border-radius:4px;padding:32px 40px;box-shadow:0 4px 24px rgba(0,0,0,0.15)}
+.rental-contract-details>summary{display:none}
+.contract-page-wrapper{background:#fff;box-shadow:0 2px 16px rgba(0,0,0,0.12),0 0 0 1px rgba(0,0,0,0.06);min-height:1123px;width:210mm;max-width:100%;margin:0 auto;padding:20mm;box-sizing:border-box;font:13px/1.7 "Times New Roman",Georgia,serif;color:#111}
+.contract-header{text-align:center;border-bottom:2px solid #111;padding-bottom:16px;margin-bottom:24px}
+.contract-header h1{font-size:24px;font-weight:bold;margin:0 0 8px;letter-spacing:1px;color:#111}
+.contract-meta{font-size:11px;color:#444;margin:4px 0}
+.contract-status{font-size:11px;color:#8b4b22;font-weight:bold;margin:8px 0 0}
+.contract-section{margin-bottom:20px;page-break-inside:avoid}
+.contract-section h2{font-size:14px;font-weight:bold;border-bottom:1px solid #111;padding-bottom:4px;margin:0 0 10px;color:#111}
+.contract-section h3{font-size:12px;font-weight:bold;margin:12px 0 4px;color:#333}
+.contract-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px}
+.contract-table th,.contract-table td{padding:6px 10px;border:1px solid #ccc;vertical-align:top}
+.contract-table th{width:35%;background:#f5f5f5;font-weight:bold;color:#111}
+.contract-table td{color:#111}
+.contract-table .total th,.contract-table .total td{font-weight:bold;background:#f0f0f0}
+.handover-table th,.handover-table td{text-align:center}
+.handover-table th{background:#f5f5f5}
+.terms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:12px}
+.terms-grid > div{page-break-inside:avoid}
+.contract-note{font-size:10px;color:#666;font-style:italic;margin:6px 0 0}
+.contract-signatures{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px}
+.signature-block h3{font-size:13px;font-weight:bold;text-align:center;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid #111}
+.signature-block p{margin:14px 0;font-size:12px}
+.contract-footer{margin-top:30px;padding-top:16px;border-top:1px solid #ccc;font-size:10px;color:#666;text-align:center;line-height:1.6}
+.rental-confirmation-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.rental-confirmation-actions .button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:11px 15px;border:1px solid #6b5b36;background:#1a1914;color:#f4f0e6;font:700 10px 'DM Sans',sans-serif;letter-spacing:.7px;text-decoration:none;cursor:pointer}
+.rental-confirmation-actions .button.gold{background:#d7b66a;color:#16140f}
+.rental-confirmation-actions .button:hover,.rental-confirmation-actions .button:focus-visible{border-color:#f0d48b;outline:1px solid #f0d48b}
+@media(max-width:560px){.motorbike-request-actions{grid-template-columns:1fr}.motorbike-request-actions .gold-btn{grid-column:auto}.rental-selected-bike dl{grid-template-columns:1fr}.rental-confirmation{padding:46px 7vw}.rental-confirmation-summary{padding:16px}.contract-page-wrapper{padding:12mm 8mm;min-height:auto;width:auto}.contract-page-wrapper .terms-grid{grid-template-columns:1fr}.rental-confirmation-actions{display:grid;grid-template-columns:1fr}.rental-confirmation-actions .button{width:100%}}
+@media print{body.motorbike-contract-print-mode *{visibility:hidden!important}body.motorbike-contract-print-mode #rental-contract-preview,body.motorbike-contract-print-mode #rental-contract-preview *{visibility:visible!important}body.motorbike-contract-print-mode #rental-contract-preview{position:absolute!important;inset:0!important;width:100%!important;margin:0!important;padding:0!important;background:#fff!important}body.motorbike-contract-print-mode #rental-contract-preview .rental-contract{max-width:900px;margin:0 auto;padding:24px;color:#171717;background:#fff;font:14px/1.65 Arial,sans-serif}body.motorbike-contract-print-mode #rental-contract-details>summary{display:none!important}@page{size:A4;margin:20mm}body.motorbike-contract-print-mode .contract-page-wrapper{box-shadow:none;border:none;padding:20mm;min-height:auto}}

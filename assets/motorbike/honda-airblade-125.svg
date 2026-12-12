@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-labelledby="title description">
+  <title id="title">Minh họa tay ga phong cách thể thao</title>
+  <desc id="description">Minh họa vector tham khảo cho Honda Air Blade 125, không phải ảnh xe thật.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#392920"/><stop offset="1" stop-color="#171412"/></linearGradient>
+    <linearGradient id="paint" x2="1" y2="1"><stop stop-color="#f2bc78"/><stop offset=".45" stop-color="#dc783e"/><stop offset="1" stop-color="#793b2d"/></linearGradient>
+    <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#e9e3d6"/><stop offset="1" stop-color="#8d8a80"/></linearGradient>
+  </defs>
+  <rect width="960" height="560" rx="34" fill="url(#bg)"/>
+  <circle cx="753" cy="105" r="122" fill="#efaa5d" opacity=".11"/>
+  <path d="M66 438H894" stroke="#e0b574" stroke-opacity=".3" stroke-width="2"/>
+  <text x="64" y="82" fill="#f2d5a5" font-family="Arial,sans-serif" font-size="21" letter-spacing="5">MINH HỌA DÒNG XE</text>
+  <text x="64" y="126" fill="#fffaf0" font-family="Arial,sans-serif" font-size="31" font-weight="700">AIR BLADE 125 · TAY GA THỂ THAO</text>
+  <g fill="#111416" stroke="#ded8cc" stroke-width="10"><circle cx="290" cy="382" r="76"/><circle cx="690" cy="382" r="76"/></g>
+  <g fill="none" stroke="#898b89" stroke-width="5"><circle cx="290" cy="382" r="48"/><circle cx="690" cy="382" r="48"/><path d="M290 334v96m-48-48h96m352-48v96m-48-48h96"/></g>
+  <path d="M290 382l116-117 82 117H358l-68-88m200 88 100-72 100 72" fill="none" stroke="url(#metal)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M405 270l42-31 63 3 39 28 30 43-34 46-143-21-46-36z" fill="url(#paint)" stroke="#f1d0a6" stroke-width="4"/>
+  <path d="M401 270l-44-44-49-2-9 15 65 34 31 30" fill="url(#paint)" stroke="#e8c99e" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M353 229l-34-44-23 2 5 26 41 22m226 16 41-47 60-5 11 13-57 21-27 47" fill="none" stroke="#e7dfd1" stroke-width="8" stroke-linecap="round"/>
+  <path d="M442 330l92-7 32 33-14 27H437l-25-26z" fill="#303333" stroke="#d5b48b" stroke-width="4"/>
+  <path d="M456 284l29-21 29 4-23 20m64 31 39-16" fill="none" stroke="#ffe0a6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M378 343l-26 39m222-50 15 48" stroke="#dfa65e" stroke-width="7" stroke-linecap="round"/>
+  <path d="M272 382h36m364 0h36" stroke="#fff1d2" stroke-width="5"/>
+</svg>

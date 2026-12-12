@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11100d">
+  <meta name="description" content="Danh mục xe máy tham khảo và bảng giá đề xuất cho khách du lịch Hồ Tràm.">
+  <title>Thuê xe máy Hồ Tràm — LONG ĐẠT MA</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./motorbike.css">
+</head>
+<body class="motorbike-page">
+  <header class="topbar">
+    <a class="brand" href="./"><img class="brand-mark" src="./assets/icon-512.png" alt="" aria-hidden="true"><span>LONG ĐẠT MA<small>EXPERIENCE NETWORK</small></span></a>
+    <nav><a href="#motorbike-catalog">Danh mục xe</a><a href="#rental-policy">Giá &amp; chính sách</a><a href="./bicycle.html">Thuê xe đạp</a></nav>
+    <a class="motorbike-manager-link" href="./motorbike-manager.html">MANAGER ↗</a>
+  </header>
+  <main>
+    <section class="motorbike-hero">
+      <p class="eyebrow">EXPLORE HỒ TRÀM AT YOUR OWN PACE</p>
+      <h1>Chọn chiếc xe cho hành trình của bạn.</h1>
+      <p>Mình rất vui được giúp bạn chủ động khám phá Hồ Tràm, Xuyên Mộc và những cung đường ven biển lân cận. Chọn xe phù hợp cho chuyến đi của mình; mình sẽ cùng bạn kiểm tra lịch, cách giao nhận và chi phí trước khi xác nhận.</p>
+      <div class="motorbike-hero-notice" role="note">
+        <strong>ĐÂY LÀ DỮ LIỆU MẪU — CHƯA XÁC NHẬN ĐỘI XE</strong>
+        <span>Hình là minh họa vector phong cách tham khảo, không phải ảnh xe thật. Chúng tôi chưa nhận đặt xe từ danh mục này và không xác nhận xe đang có sẵn. Giá, tiền cọc, giao xe và tình trạng thực tế cần chủ nhà xác nhận.</span>
+      </div>
+      <a class="gold-btn" href="#motorbike-catalog">XEM DÒNG XE <span>↓</span></a>
+    </section>
+    <section class="motorbike-catalog-section" id="motorbike-catalog">
+      <div class="motorbike-section-heading">
+        <div><p class="eyebrow">MOTORBIKE CATALOG</p><h2>Các dòng xe gợi ý</h2></div>
+        <label class="motorbike-filter-label" for="motorbike-filter">Lọc dòng xe
+          <select id="motorbike-filter">
+            <option value="all">Tất cả dòng xe</option>
+            <option value="scooter-standard">Tay ga phổ thông</option>
+            <option value="scooter-premium">Tay ga cao cấp</option>
+            <option value="manual-economy">Xe số tiết kiệm</option>
+          </select>
+        </label>
+      </div>
+      <p id="motorbike-status" class="motorbike-status" role="status" aria-live="polite">Đang tải danh mục và bảng giá…</p>
+      <div id="motorbike-grid" class="motorbike-grid"></div>
+    </section>
+    <section class="motorbike-request-section" id="rental-request">
+      <div class="motorbike-request-intro">
+        <h2>Mình cùng chuẩn bị chuyến đi nhé.</h2>
+        <p>Chủ nhà có thể thử toàn bộ luồng với 5 dòng xe mẫu. Hỏi lịch và xem hợp đồng không tạo booking; gửi yêu cầu chỉ lưu hồ sơ TEST riêng trên local API và vẫn chờ chủ nhà xác nhận.</p>
+      </div>
+      <form id="motorbike-rental-form" class="motorbike-request-form">
+        <div class="motorbike-request-fields">
+          <label>Dòng xe
+            <select id="rental-bike" required><option value="">Đang tải danh mục…</option></select>
+          </label>
+          <label>Ngày, giờ nhận xe
+            <input id="rental-pickup" type="datetime-local">
+          </label>
+          <label>Ngày, giờ trả xe
+            <input id="rental-return" type="datetime-local">
+          </label>
+          <label>Địa điểm giao nhận
+            <input id="rental-location" required minlength="3" maxlength="500" placeholder="Tên nơi lưu trú hoặc điểm hẹn">
+          </label>
+          <label>Số người sử dụng
+            <input id="rental-riders" type="number" min="1" max="2" value="2" required>
+          </label>
+          <label>Họ tên người liên hệ
+            <input id="rental-guest" required minlength="2" maxlength="200" autocomplete="name" placeholder="Tên của bạn">
+          </label>
+          <label>Số điện thoại / WhatsApp
+            <input id="rental-contact" required minlength="5" maxlength="200" autocomplete="tel" placeholder="Số để chủ nhà liên hệ">
+          </label>
+          <label class="wide">Ghi chú riêng
+            <textarea id="rental-notes" maxlength="2000" rows="3" placeholder="Giờ đến dự kiến hoặc mong muốn giao nhận"></textarea>
+          </label>
+        </div>
+        <div id="rental-selected-bike" class="rental-selected-bike" aria-live="polite" hidden></div>
+        <div class="motorbike-estimate" aria-live="polite">
+          <p id="rental-quote-status">Chọn dòng xe và thời gian để xem chi phí tham khảo.</p>
+          <dl>
+            <div><dt>Thời lượng tính phí</dt><dd id="rental-estimate-days">—</dd></div>
+            <div><dt>Tiền thuê dự kiến</dt><dd id="rental-estimate-rent">—</dd></div>
+            <div><dt>Tiền cọc hoàn lại*</dt><dd id="rental-estimate-deposit">—</dd></div>
+            <div><dt>Phí giao xe + nhận xe</dt><dd id="rental-estimate-delivery">—</dd></div>
+            <div class="total"><dt>Tổng dự kiến cần chuẩn bị</dt><dd id="rental-estimate-total">—</dd></div>
+          </dl>
+          <p class="motorbike-estimate-equation">Rental Fee + Refundable Deposit + Delivery Fee = Estimated Total</p>
+          <small>* Tiền cọc tách riêng với tiền thuê; hoàn lại sau khi đối soát theo thỏa thuận. Phí giao nhận tính theo mỗi lượt giao và nhận; số cuối cùng do chủ nhà xác nhận.</small>
+        </div>
+        <p id="rental-request-status" class="motorbike-request-status" role="status" aria-live="polite">Chọn dòng xe để bật hỏi lịch, xem hợp đồng và gửi yêu cầu thử nghiệm.</p>
+        <div class="motorbike-request-actions">
+  <button id="rental-availability-inquiry" class="button" type="button" disabled>
+    CHECK AVAILABILITY VIA WHATSAPP
+  </button>
+
+  <button id="rental-preview-contract" class="button gold" type="button" disabled>
+    PREVIEW RENTAL CONTRACT
+  </button>
+
+  <button id="rental-submit" class="gold-btn" type="submit" disabled>
+    SEND RENTAL REQUEST · TEST
+  </button>
+</div>
+        <p class="motorbike-request-note"><b>TEST / PENDING HOST CONFIRMATION.</b> Gửi thử chỉ lưu trên local API trong kho riêng tư; không xác nhận xe, booking, hợp đồng đã ký hoặc thanh toán. GitHub Pages không lưu test request. Không ghi dữ liệu khách vào CSV công khai và không gửi ảnh giấy tờ cá nhân.</p>
+      </form>
+    </section>
+    <section id="rental-confirmation" class="rental-confirmation" aria-labelledby="rental-confirmation-title" hidden>
+      <p id="rental-confirmation-label" class="eyebrow">CONTRACT PREVIEW · NO BOOKING CREATED</p>
+      <h2 id="rental-confirmation-title">Hợp đồng nháp &amp; yêu cầu TEST thuê xe</h2>
+      <p id="rental-confirmation-status" role="status" aria-live="polite"></p>
+      <div id="rental-confirmation-summary" class="rental-confirmation-summary"></div>
+      <details id="rental-contract-details" class="rental-contract-details" open>
+        <summary>Hợp đồng song ngữ · DRAFT / PENDING HOST CONFIRMATION</summary>
+        <div id="rental-contract-preview" class="rental-contract-preview"></div>
+      </details>
+      <div class="rental-confirmation-actions">
+        <button id="edit-rental-request" class="button" type="button">EDIT DETAILS</button>
+        <button id="view-rental-contract" class="button gold" type="button">VIEW CONTRACT</button>
+        <button id="print-rental-contract" class="button" type="button">PRINT CONTRACT</button>
+        <button id="download-rental-contract" class="button" type="button">DOWNLOAD PDF / SAVE AS PDF</button>
+        <a id="contact-rental-host" class="button" target="_blank" rel="noopener noreferrer">CONTACT HOST VIA WHATSAPP</a>
+      </div>
+      <p class="motorbike-request-note">Tệp PDF dùng hộp thoại in của trình duyệt: chọn “Save as PDF”. Trên GitHub Pages, dữ liệu chỉ ở trong trang đến khi bạn chủ động gửi WhatsApp; không có API riêng tư để tự lưu vào Manager.</p>
+    </section>
+    <section class="motorbike-policy" id="rental-policy">
+      <p class="eyebrow">PROPOSED TERMS · FOR OWNER REVIEW</p>
+      <h2>Giá &amp; chính sách tham khảo</h2>
+      <div class="motorbike-policy-grid">
+        <article><h3>Cách tính giá</h3><p>Giá 1 ngày tính theo 24 giờ; gói 2–3 ngày và 4–7 ngày là đơn giá mỗi ngày. Giá dài hạn là mức tham khảo theo tháng. Lễ, giao xe xa và thời gian phát sinh cần báo riêng.</p></article>
+        <article><h3>Tiền cọc &amp; hoàn cọc</h3><p>Mức cọc trên từng xe là đề xuất ban đầu. Đề xuất hoàn lại sau khi nhận xe và đối soát hiện trạng cùng các khoản phát sinh đã thống nhất; không giữ giấy tờ gốc.</p></article>
+        <article><h3>Phí giao nhận</h3><p>Mức 0₫ trong bảng là phương án đề xuất miễn phí trong bán kính 3 km nếu chủ nhà xác nhận. Ngoài khu vực cần báo phí trước, không tự cộng phí khi chưa thống nhất.</p></article>
+      </div>
+      <p class="motorbike-source-note">Mức tham khảo được đối chiếu với giá công khai tại Vũng Tàu: xe số khoảng 100.000₫/ngày, Vision khoảng 120.000–150.000₫/ngày và Air Blade khoảng 120.000–150.000₫/ngày. Đây là khảo sát nhanh, không phải báo giá của Long Đạt Ma; các bậc thuê dài hạn và tiền cọc trên là đề xuất để chủ nhà chỉnh trong Manager.</p>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="./"><img class="brand-mark" src="./assets/icon-512.png" alt="" aria-hidden="true"><span>LONG ĐẠT MA<small>EXPERIENCE NETWORK</small></span></a>
+    <a href="./motorbike-manager.html">Quản lý danh mục xe local</a>
+    <a href="./">Về trang trải nghiệm</a>
+    <span>HỒ TRÀM · VIỆT NAM</span>
+  </footer>
+  <script src="./config.js"></script>
+  <script src="./motorbike-rental-rules.js"></script>
+  <script src="./motorbike-rental-contract.js"></script>
+  <script src="./motorbike-catalog.js"></script>
+  <script src="./motorbike.js"></script>
+  <script src="./motorbike-rental.js"></script>
+</body>
+</html>

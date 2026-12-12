@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chi tiết trải nghiệm</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html" style="color:inherit;text-decoration:none;"><span style="color:var(--gold);">←</span> Quay lại</a>
+</header>
+<main class="content">
+  <section class="section">
+    <div id="detail"></div>
+  </section>
+</main>
+<footer style="padding:25px 7vw;border-top:1px solid var(--line);color:#8f8879;font-size:9px;letter-spacing:1px;">
+  LONG ĐẠT MA · HỒ TRÀM
+</footer>
+<script>
+function parseCSVLine(line){
+  const v=[];let c='';let q=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"'){if(q&&line[i+1]==='"'){c+='"';i++;}else q=!q;}
+    else if(ch===','&&!q){v.push(c);c='';}
+    else c+=ch;
+  }
+  v.push(c);
+  return v;
+}
+async function load(){
+  const params=new URLSearchParams(location.search);
+  const id=params.get('id');
+  const el=document.getElementById('detail');
+  try{
+    const res=await fetch('data/experiences.csv');
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const text=await res.text();
+    const lines=text.trim().split(/\r?\n/);
+    const headers=parseCSVLine(lines[0]);
+    const rows=lines.slice(1).map(l=>{
+      const vals=parseCSVLine(l);const o={};
+      headers.forEach((h,i)=>o[h]=vals[i]||'');
+      return o;
+    });
+    const exp=rows.find(r=>r.id===id);
+    if(!exp){el.innerHTML='<p style="color:var(--muted);">Không tìm thấy trải nghiệm.</p>';return;}
+    const img=exp.image_url?`<img src="${exp.image_url}" alt="${exp.name_vi}" style="width:100%;max-width:400px;height:auto;border-radius:8px;margin:0 auto 16px;display:block;background:var(--bg);">`:'<div style="width:100%;max-width:400px;height:200px;background:var(--bg);border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;margin:0 auto 16px;">Không có ảnh</div>';
+    el.innerHTML=`
+      ${img}
+      <h1 style="font-family:'Playfair Display',serif;font-size:26px;margin:0 0 10px;">${exp.name_vi}</h1>
+      <p style="color:var(--muted);font-size:12px;margin:0 0 10px;"><strong>Danh mục:</strong> ${exp.category}</p>
+      <p style="color:var(--white);font-size:14px;line-height:1.6;margin:0 0 14px;">${exp.description_vi||exp.description_en||''}</p>
+      <p style="color:var(--gold);font-size:16px;font-weight:600;margin:0 0 16px;">${exp.price_label||'Liên hệ giá'}</p>
+      <p style="color:var(--muted);font-size:11px;margin:0 0 16px;">ID: ${exp.id}</p>
+      <a href="index.html" style="color:var(--gold);text-decoration:none;font-weight:600;">← Danh sách trải nghiệm</a>
+    `;
+  }catch(e){
+    el.innerHTML='<p style="color:var(--muted);">Không tải được dữ liệu.</p>';
+  }
+}
+load();
+</script>
+</body>
+</html>
