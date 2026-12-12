@@ -1,19 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
-  <!-- Background -->
-  <rect width="400" height="300" fill="#f5f5f5"/>
-
-  <!-- Placeholder icon -->
-  <g transform="translate(200, 150)">
-    <!-- Replace with actual icon path -->
-  </g>
-
-  <!-- Label -->
-  <text x="200" y="280" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#999" font-weight="600">
-    sup
-  </text>
-
-  <!-- Badge -->
-  <text x="380" y="20" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" fill="#ccc">
-    ILLUSTRATION
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="skySup" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#87CEEB"/>
+      <stop offset="100%" style="stop-color:#E0F5FF"/>
+    </linearGradient>
+    <linearGradient id="seaSup" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#4FC3F7"/>
+      <stop offset="100%" style="stop-color:#0288D1"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#skySup)"/>
+  <ellipse cx="338" cy="48" rx="36" ry="26" fill="#FFF9C4" opacity="0.95"/>
+  <ellipse cx="72" cy="52" rx="34" ry="12" fill="#FFFFFF" opacity="0.85"/>
+  <ellipse cx="98" cy="44" rx="24" ry="10" fill="#FFFFFF" opacity="0.85"/>
+  <ellipse cx="268" cy="70" rx="28" ry="10" fill="#FFFFFF" opacity="0.7"/>
+  <rect x="0" y="178" width="400" height="122" fill="url(#seaSup)"/>
+  <path d="M0,190 Q50,178 100,190 T200,190 T300,190 T400,190" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.65"/>
+  <path d="M20,262 Q70,250 120,262 T220,262 T320,262 T400,258" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.55"/>
+  <path d="M60,282 Q110,272 160,282 T260,282 T360,282" fill="none" stroke="#B3E5FC" stroke-width="3" opacity="0.8"/>
+  <ellipse cx="200" cy="228" rx="105" ry="10" fill="#01579B" opacity="0.35"/>
+  <path d="M102,218 Q200,240 298,218 Q200,202 102,218 Z" fill="#E07A3F"/>
+  <path d="M102,218 Q200,240 298,218 Q200,202 102,218 Z" fill="none" stroke="#B9541B" stroke-width="2"/>
+  <path d="M188,214 L193,180" stroke="#14425E" stroke-width="10" stroke-linecap="round"/>
+  <path d="M213,214 L209,180" stroke="#14425E" stroke-width="10" stroke-linecap="round"/>
+  <rect x="184" y="166" width="34" height="18" rx="5" fill="#14425E"/>
+  <path d="M187,170 L194,126 L207,126 L214,170 Z" fill="#D7B66A"/>
+  <circle cx="200" cy="111" r="13" fill="#F2C79B"/>
+  <path d="M187,107 Q200,90 213,107 Z" fill="#14425E"/>
+  <path d="M187,107 L213,107" stroke="#14425E" stroke-width="3" stroke-linecap="round"/>
+  <path d="M207,136 L228,148" stroke="#F2C79B" stroke-width="7" stroke-linecap="round"/>
+  <path d="M209,142 L234,168" stroke="#F2C79B" stroke-width="7" stroke-linecap="round"/>
+  <path d="M224,138 L264,210" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="268" cy="218" rx="7" ry="13" fill="#8A5A2B" transform="rotate(35 268 218)"/>
+  <path d="M252,232 Q266,224 280,232" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <text x="200" y="290" text-anchor="middle" font-family="Arial" font-size="12" fill="#01579B" font-weight="bold">SUP TRÊN BIỂN</text>
 </svg>

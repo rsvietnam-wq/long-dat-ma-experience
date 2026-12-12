@@ -1,19 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
-  <!-- Background -->
-  <rect width="400" height="300" fill="#f5f5f5"/>
-
-  <!-- Placeholder icon -->
-  <g transform="translate(200, 150)">
-    <!-- Replace with actual icon path -->
-  </g>
-
-  <!-- Label -->
-  <text x="200" y="280" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#999" font-weight="600">
-    kayak-solo
-  </text>
-
-  <!-- Badge -->
-  <text x="380" y="20" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" fill="#ccc">
-    ILLUSTRATION
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="skyKayak" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD9A0"/>
+      <stop offset="100%" style="stop-color:#FFF3E0"/>
+    </linearGradient>
+    <linearGradient id="seaKayak" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#26A6A0"/>
+      <stop offset="100%" style="stop-color:#0B6E7A"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#skyKayak)"/>
+  <ellipse cx="62" cy="52" rx="36" ry="24" fill="#FFE082" opacity="0.95"/>
+  <ellipse cx="315" cy="58" rx="32" ry="11" fill="#FFFFFF" opacity="0.8"/>
+  <ellipse cx="340" cy="50" rx="22" ry="9" fill="#FFFFFF" opacity="0.8"/>
+  <ellipse cx="150" cy="80" rx="26" ry="9" fill="#FFFFFF" opacity="0.65"/>
+  <rect x="0" y="182" width="400" height="118" fill="url(#seaKayak)"/>
+  <path d="M0,196 Q50,184 100,196 T200,196 T300,196 T400,196" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.6"/>
+  <path d="M30,266 Q80,254 130,266 T230,266 T330,266 T400,262" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.5"/>
+  <path d="M70,284 Q120,276 170,284 T270,284 T370,284" fill="none" stroke="#B2DFDB" stroke-width="3" opacity="0.8"/>
+  <ellipse cx="200" cy="240" rx="118" ry="10" fill="#05474F" opacity="0.4"/>
+  <path d="M90,228 Q200,258 310,228 Q200,208 90,228 Z" fill="#D1495B"/>
+  <path d="M90,228 Q200,258 310,228 Q200,208 90,228 Z" fill="none" stroke="#9E2A3A" stroke-width="2"/>
+  <ellipse cx="200" cy="224" rx="42" ry="9" fill="#7A1F2B"/>
+  <path d="M190,188 L212,188" stroke="#F2C79B" stroke-width="7" stroke-linecap="round"/>
+  <path d="M183,224 L191,178 L209,178 L217,224 Z" fill="#1D6F77"/>
+  <circle cx="200" cy="163" r="13" fill="#F2C79B"/>
+  <path d="M187,159 Q200,142 213,159 Z" fill="#D7B66A"/>
+  <path d="M187,159 L213,159" stroke="#D7B66A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M191,190 L163,196" stroke="#F2C79B" stroke-width="7" stroke-linecap="round"/>
+  <path d="M210,190 L238,185" stroke="#F2C79B" stroke-width="7" stroke-linecap="round"/>
+  <path d="M138,202 L264,180" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="132" cy="205" rx="14" ry="7" fill="#8A5A2B" transform="rotate(-24 132 205)"/>
+  <ellipse cx="270" cy="178" rx="14" ry="7" fill="#8A5A2B" transform="rotate(-24 270 178)"/>
+  <path d="M116,220 Q130,212 144,220" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <text x="200" y="290" text-anchor="middle" font-family="Arial" font-size="12" fill="#05474F" font-weight="bold">KAYAK HỒ TRÀM</text>
 </svg>
