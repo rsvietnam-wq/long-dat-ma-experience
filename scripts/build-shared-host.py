@@ -28,17 +28,53 @@ ROOT_FILES = [
     "icon-192.png",
     "icon-512.png",
     "icon.svg",
-    "menu-manager.html",
-    "bbq-manager.html",
-    "menu-manager.js",
-    "menu-manager.css",
-    "menu-manager-ui.css",
+    "motorbike.html",
+    "motorbike.css",
+    "motorbike.js",
+    "motorbike-catalog.js",
+    "motorbike-rental-rules.js",
+    "motorbike-rental-contract.js",
+    "motorbike-rental.js",
 ]
 
 DATA_FILES = [
     "data/menu.csv",
     "data/bbq-menu.csv",
+    "data/motorbike-rentals.csv",
 ]
+
+PUBLIC_STATIC_FILES = [
+    "public-static/index.html",
+    "public-static/detail.html",
+    "public-static/styles.css",
+    "public-static/data/experiences.csv",
+]
+
+REQUIRED_STAGING_PATHS = [
+    "index.html",
+    "motorbike.html",
+    "data/motorbike-rentals.csv",
+    "public-static/index.html",
+    "public-static/detail.html",
+    "public-static/styles.css",
+    "public-static/data/experiences.csv",
+]
+
+REQUIRED_MOTORBIKE_ASSETS = [
+    "honda-wave-110i.svg",
+    "honda-vision-110.svg",
+    "yamaha-nozza-grande.svg",
+    "honda-lead-125.svg",
+    "honda-airblade-125.svg",
+]
+
+FORBIDDEN_BASENAMES = {
+    "server.js",
+    "supabase-config.js",
+    "start.bat",
+    "verify-ui.js",
+    "partners.csv",
+}
 
 EXCLUDED_ASSET_NAMES = {
     "long-dat-ma-app-logo-1024.png",
@@ -46,12 +82,63 @@ EXCLUDED_ASSET_NAMES = {
 }
 
 
-def main() -> None:
+def clean_build_outputs() -> None:
+    if STAGE_DIR.parent != DIST_DIR or STAGE_DIR.name != "shared-host":
+        raise RuntimeError(f"Refusing to clean unexpected staging path: {STAGE_DIR}")
     if STAGE_DIR.exists():
         shutil.rmtree(STAGE_DIR)
+    if ZIP_PATH.exists():
+        ZIP_PATH.unlink()
     STAGE_DIR.mkdir(parents=True, exist_ok=True)
 
-    for rel in [*ROOT_FILES, *DATA_FILES]:
+
+def staged_files() -> list[Path]:
+    return sorted(p for p in STAGE_DIR.rglob("*") if p.is_file())
+
+
+def verify_staging() -> list[str]:
+    files = staged_files()
+    relative = [p.relative_to(STAGE_DIR).as_posix() for p in files]
+
+    missing = [rel for rel in REQUIRED_STAGING_PATHS if rel not in relative]
+    for name in REQUIRED_MOTORBIKE_ASSETS:
+        rel = f"assets/motorbike/{name}"
+        if rel not in relative:
+            missing.append(rel)
+
+    violations: list[str] = []
+    for path, rel in zip(files, relative):
+        parts = Path(rel).parts
+        basename = path.name
+        lower = basename.lower()
+        if ".git" in parts:
+            violations.append(f"{rel} (.git content)")
+        elif basename in FORBIDDEN_BASENAMES:
+            violations.append(f"{rel} (forbidden file)")
+        elif basename.startswith(".env"):
+            violations.append(f"{rel} (environment/secret file)")
+        elif "manager" in lower:
+            violations.append(f"{rel} (admin/manager file)")
+        elif lower.startswith("admin."):
+            violations.append(f"{rel} (admin file)")
+        elif ".bak" in lower:
+            violations.append(f"{rel} (backup file)")
+
+    if missing or violations:
+        details = []
+        if missing:
+            details.append("Missing required staging files: " + ", ".join(missing))
+        if violations:
+            details.append("Forbidden staging files: " + "; ".join(violations))
+        raise SystemExit("Staging verification failed: " + " | ".join(details))
+
+    return relative
+
+
+def main() -> None:
+    clean_build_outputs()
+
+    for rel in [*ROOT_FILES, *DATA_FILES, *PUBLIC_STATIC_FILES]:
         src = ROOT / rel
         if not src.is_file():
             raise FileNotFoundError(f"Missing required production file: {src}")
@@ -71,17 +158,16 @@ def main() -> None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(item, dest)
 
-    if ZIP_PATH.exists():
-        ZIP_PATH.unlink()
+    relative = verify_staging()
 
     with zipfile.ZipFile(ZIP_PATH, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for file_path in sorted(STAGE_DIR.rglob("*")):
-            if file_path.is_file():
-                zf.write(file_path, file_path.relative_to(STAGE_DIR).as_posix())
+        for rel in relative:
+            zf.write(STAGE_DIR / rel, rel)
 
-    file_count = sum(1 for p in STAGE_DIR.rglob("*") if p.is_file())
     size_mb = ZIP_PATH.stat().st_size / (1024 * 1024)
-    print(f"Built {ZIP_PATH} ({file_count} files, {size_mb:.2f} MB)")
+    print(f"Built {ZIP_PATH} ({len(relative)} files, {size_mb:.2f} MB)")
+    for rel in relative:
+        print(f"STAGED {rel}")
 
 
 if __name__ == "__main__":
