@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <!-- Background -->
+  <rect width="400" height="300" fill="#f5f5f5"/>
+
+  <!-- Placeholder icon -->
+  <g transform="translate(200, 150)">
+    <!-- Replace with actual icon path -->
+  </g>
+
+  <!-- Label -->
+  <text x="200" y="280" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#999" font-weight="600">
+    sup
+  </text>
+
+  <!-- Badge -->
+  <text x="380" y="20" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" fill="#ccc">
+    ILLUSTRATION
+  </text>
+</svg>

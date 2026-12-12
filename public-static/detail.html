@@ -30,6 +30,13 @@ function parseCSVLine(line){
   v.push(c);
   return v;
 }
+function imgFallback(img){
+  img.onerror=null;
+  const p=document.createElement('div');
+  p.textContent='Không có ảnh';
+  p.style.cssText='width:100%;max-width:400px;height:200px;background:var(--bg);border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;margin:0 auto 16px;';
+  img.replaceWith(p);
+}
 async function load(){
   const params=new URLSearchParams(location.search);
   const id=params.get('id');
@@ -47,7 +54,7 @@ async function load(){
     });
     const exp=rows.find(r=>r.id===id);
     if(!exp){el.innerHTML='<p style="color:var(--muted);">Không tìm thấy trải nghiệm.</p>';return;}
-    const img=exp.image_url?`<img src="${exp.image_url}" alt="${exp.name_vi}" style="width:100%;max-width:400px;height:auto;border-radius:8px;margin:0 auto 16px;display:block;background:var(--bg);">`:'<div style="width:100%;max-width:400px;height:200px;background:var(--bg);border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;margin:0 auto 16px;">Không có ảnh</div>';
+    const img=exp.image_url?`<img src="${exp.image_url}" alt="${exp.name_vi}" onerror="imgFallback(this)" style="width:100%;max-width:400px;height:auto;border-radius:8px;margin:0 auto 16px;display:block;background:var(--bg);">`:'<div style="width:100%;max-width:400px;height:200px;background:var(--bg);border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;margin:0 auto 16px;">Không có ảnh</div>';
     el.innerHTML=`
       ${img}
       <h1 style="font-family:'Playfair Display',serif;font-size:26px;margin:0 0 10px;">${exp.name_vi}</h1>

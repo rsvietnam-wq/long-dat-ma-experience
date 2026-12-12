@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="skyFishing" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#87CEEB"/>
+      <stop offset="100%" style="stop-color:#E0F5FF"/>
+    </linearGradient>
+    <linearGradient id="waterFishing" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#4FC3F7"/>
+      <stop offset="50%" style="stop-color:#29B6F6"/>
+      <stop offset="100%" style="stop-color:#0288D1"/>
+    </linearGradient>
+    <linearGradient id="grassFishing" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#4CAF50"/>
+      <stop offset="100%" style="stop-color:#2E7D32"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#skyFishing)"/>
+  <ellipse cx="350" cy="50" rx="40" ry="30" fill="#FFF9C4" opacity="0.9"/>
+  <path d="M0,180 Q100,160 200,180 Q300,200 400,180 L400,300 L0,300 Z" fill="url(#grassFishing)"/>
+  <path d="M0,200 Q100,180 200,200 Q300,220 400,200 L400,300 L0,300 Z" fill="url(#grassFishing)" opacity="0.8"/>
+  <ellipse cx="200" cy="220" rx="180" ry="60" fill="url(#waterFishing)"/>
+  <ellipse cx="200" cy="210" rx="170" ry="50" fill="#0288D1" opacity="0.3"/>
+  <ellipse cx="200" cy="200" rx="160" ry="40" fill="#29B6F6" opacity="0.2"/>
+  <g transform="translate(150, 160)">
+    <path d="M0,0 Q-30,-40 -40,-60 Q-20,-30 0,0" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+    <path d="M-40,-60 L-50,-80" stroke="#5D4037" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="-50" cy="-85" rx="8" ry="4" fill="#5D4037"/>
+  </g>
+  <g transform="translate(250, 170)">
+    <path d="M0,0 Q30,-40 40,-60 Q20,-30 0,0" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+    <path d="M40,-60 L50,-80" stroke="#5D4037" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="50" cy="-85" rx="8" ry="4" fill="#5D4037"/>
+  </g>
+  <g transform="translate(100, 230)">
+    <ellipse cx="0" cy="0" rx="20" ry="10" fill="#FFF" stroke="#4CAF50" stroke-width="2" opacity="0.9"/>
+    <ellipse cx="-8" cy="0" rx="5" ry="3" fill="#FFB74D"/>
+    <ellipse cx="8" cy="0" rx="5" ry="3" fill="#FF8A65"/>
+  </g>
+  <g transform="translate(300, 240)">
+    <ellipse cx="0" cy="0" rx="18" ry="8" fill="#FFF" stroke="#4CAF50" stroke-width="2" opacity="0.9"/>
+    <ellipse cx="-6" cy="0" rx="4" ry="2" fill="#FFB74D"/>
+    <ellipse cx="6" cy="0" rx="4" ry="2" fill="#FF8A65"/>
+  </g>
+  <ellipse cx="200" cy="280" rx="180" ry="15" fill="#333" opacity="0.1"/>
+  <text x="200" y="295" text-anchor="middle" font-family="Arial" font-size="12" fill="#0288D1" font-weight="bold">CÂU CÁ HỒ</text>
+</svg>
