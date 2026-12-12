@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import shutil
 import zipfile
 from pathlib import Path
@@ -13,7 +14,6 @@ ZIP_PATH = DIST_DIR / "long-dat-ma-shared-host.zip"
 
 ROOT_FILES = [
     ".htaccess",
-    "index.html",
     "styles.css",
     "food-order.css",
     "food-detail.css",
@@ -50,8 +50,18 @@ PUBLIC_STATIC_FILES = [
     "public-static/data/experiences.csv",
 ]
 
+HOMEPAGE_MAPPINGS = [
+    ("index.html", "home.html"),
+    ("public-static/index.html", "index.html"),
+    ("public-static/detail.html", "detail.html"),
+    ("public-static/data/experiences.csv", "data/experiences.csv"),
+]
+
 REQUIRED_STAGING_PATHS = [
     "index.html",
+    "home.html",
+    "detail.html",
+    "data/experiences.csv",
     "motorbike.html",
     "data/motorbike-rentals.csv",
     "public-static/index.html",
@@ -96,6 +106,19 @@ def staged_files() -> list[Path]:
     return sorted(p for p in STAGE_DIR.rglob("*") if p.is_file())
 
 
+def sha256_of(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def copy_file(rel: str, dest_rel: str | None = None) -> None:
+    src = ROOT / rel
+    if not src.is_file():
+        raise FileNotFoundError(f"Missing required production file: {src}")
+    dest = STAGE_DIR / (dest_rel or rel)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dest)
+
+
 def verify_staging() -> list[str]:
     files = staged_files()
     relative = [p.relative_to(STAGE_DIR).as_posix() for p in files]
@@ -124,6 +147,12 @@ def verify_staging() -> list[str]:
         elif ".bak" in lower:
             violations.append(f"{rel} (backup file)")
 
+    for source_rel, staged_rel in HOMEPAGE_MAPPINGS:
+        source = ROOT / source_rel
+        staged = STAGE_DIR / staged_rel
+        if source.is_file() and staged.is_file() and sha256_of(source) != sha256_of(staged):
+            violations.append(f"{staged_rel} (hash mismatch vs source {source_rel})")
+
     if missing or violations:
         details = []
         if missing:
@@ -139,12 +168,10 @@ def main() -> None:
     clean_build_outputs()
 
     for rel in [*ROOT_FILES, *DATA_FILES, *PUBLIC_STATIC_FILES]:
-        src = ROOT / rel
-        if not src.is_file():
-            raise FileNotFoundError(f"Missing required production file: {src}")
-        dest = STAGE_DIR / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dest)
+        copy_file(rel)
+
+    for source_rel, dest_rel in HOMEPAGE_MAPPINGS:
+        copy_file(source_rel, dest_rel)
 
     assets_src = ROOT / "assets"
     assets_dest = STAGE_DIR / "assets"
